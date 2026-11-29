@@ -26,6 +26,7 @@
 - [2026-11-26: Perbedaan Operator `&&`, `||`, dan `;` saat Menggabungkan Perintah di Terminal](#2026-11-26-perbedaan-operator--dan--saat-menggabungkan-perintah-di-terminal)
 - [2026-11-27: Perbedaan `Promise.all()` dan `Promise.allSettled()` dalam JavaScript](#2026-11-27-perbedaan-promiseall-dan-promiseallsettled-dalam-javascript)
 - [2026-11-28: Mengapa `utf8mb4` Wajib Digunakan di MySQL/MariaDB untuk Dukungan Emoji](#2026-11-28-mengapa-utf8mb4-wajib-digunakan-di-mysqlmariadb-untuk-dukungan-emoji)
+- [2026-11-29: Cara Kerja `ETag` dalam Menghemat Bandwidth HTTP Caching](#2026-11-29-cara-kerja-etag-dalam-menghemat-bandwidth-http-caching)
 
 ---
 
@@ -182,5 +183,13 @@ Untuk skenario di mana setiap tugas independen dan kita tetap membutuhkan lapora
 Di dalam MySQL dan MariaDB, pengkodean karakter bernama `utf8` (kini menjadi alias dari `utf8mb3`) sebenarnya **bukanlah UTF-8 yang utuh**. Implementasi lama ini hanya mengalokasikan maksimal **3 _byte_** per karakter, sehingga hanya mampu menyimpan karakter dari _Basic Multilingual Plane_ (BMP) seperti huruf Latin, Arab, atau Kanji dasar.
 
 Akibatnya, karakter modern yang membutuhkan **4 _byte_**—termasuk emoji (seperti 🚀 atau 📚), simbol matematika khusus, dan aksara langka—akan gagal disimpan atau terpotong jika kolom menggunakan `utf8`. Untuk mendukung seluruh standar karakter Unicode secara penuh, _database_ dan koneksi aplikasi wajib menggunakan **`utf8mb4`** (_UTF-8 Multi-Byte 4_) beserta _collation_ modern seperti `utf8mb4_unicode_ci` atau `utf8mb4_0900_ai_ci`.
+
+---
+
+### 2026-11-29: Cara Kerja `ETag` dalam Menghemat Bandwidth HTTP Caching
+
+Saat _browser_ meminta sumber daya yang sama berulang kali (seperti respons JSON dari API atau file aset), server dapat menyematkan header **`ETag`** (_Entity Tag_) berisi kode _hash_ unik yang merepresentasikan versi terkini dari konten tersebut. _Browser_ kemudian menyimpan file beserta nilai `ETag` itu di dalam _cache_ lokal.
+
+Pada permintaan berikutnya, _browser_ akan menyertakan nilai _hash_ tersebut melalui header `If-None-Match`. Jika data di server belum berubah, server tidak perlu mengirim ulang seluruh isi respons, melainkan cukup membalas dengan kode status **`304 Not Modified`** tanpa _body_ (_payload_ kosong). Mekanisme validasi ini memangkas penggunaan _bandwidth_ dan mempercepat waktu muat aplikasi secara signifikan.
 
 ---
