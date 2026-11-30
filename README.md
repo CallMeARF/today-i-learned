@@ -27,6 +27,7 @@
 - [2026-11-27: Perbedaan `Promise.all()` dan `Promise.allSettled()` dalam JavaScript](#2026-11-27-perbedaan-promiseall-dan-promiseallsettled-dalam-javascript)
 - [2026-11-28: Mengapa `utf8mb4` Wajib Digunakan di MySQL/MariaDB untuk Dukungan Emoji](#2026-11-28-mengapa-utf8mb4-wajib-digunakan-di-mysqlmariadb-untuk-dukungan-emoji)
 - [2026-11-29: Cara Kerja `ETag` dalam Menghemat Bandwidth HTTP Caching](#2026-11-29-cara-kerja-etag-dalam-menghemat-bandwidth-http-caching)
+- [2026-11-30: Mengapa `0.1 + 0.2 !== 0.3` dan Larangan Memakai `FLOAT` untuk Data Uang](#2026-11-30-mengapa-01--02--03-dan-larangan-memakai-float-untuk-data-uang)
 
 ---
 
@@ -191,5 +192,13 @@ Akibatnya, karakter modern yang membutuhkan **4 _byte_**—termasuk emoji (seper
 Saat _browser_ meminta sumber daya yang sama berulang kali (seperti respons JSON dari API atau file aset), server dapat menyematkan header **`ETag`** (_Entity Tag_) berisi kode _hash_ unik yang merepresentasikan versi terkini dari konten tersebut. _Browser_ kemudian menyimpan file beserta nilai `ETag` itu di dalam _cache_ lokal.
 
 Pada permintaan berikutnya, _browser_ akan menyertakan nilai _hash_ tersebut melalui header `If-None-Match`. Jika data di server belum berubah, server tidak perlu mengirim ulang seluruh isi respons, melainkan cukup membalas dengan kode status **`304 Not Modified`** tanpa _body_ (_payload_ kosong). Mekanisme validasi ini memangkas penggunaan _bandwidth_ dan mempercepat waktu muat aplikasi secara signifikan.
+
+---
+
+### 2026-11-30: Mengapa `0.1 + 0.2 !== 0.3` dan Larangan Memakai `FLOAT` untuk Data Uang
+
+Di hampir semua bahasa pemrograman modern (seperti JavaScript, PHP, dan Python), menjalankan ekspresi `0.1 + 0.2` menghasilkan `0.30000000000000004`, bukan `0.3`. Fenomena ini terjadi karena komputer menyimpan angka desimal pecahan menggunakan standar biner **_IEEE 754 floating-point_**. Sebagaimana pecahan `1/3` tidak bisa ditulis secara presisi dalam basis 10 (`0.3333...`), angka `0.1` dan `0.2` juga menjadi pecahan biner tak berujung dalam basis 2 sehingga harus dibulatkan di memori.
+
+Akibat pembulatan biner tersebut, tipe data `FLOAT` atau `DOUBLE` dilarang keras untuk menyimpan nominal uang, saldo, atau harga di aplikasi maupun _database_ karena selisih sekecil apa pun akan merusak rekonsiliasi akuntansi. Sebagai gantinya, simpan nilai mata uang dalam satuan terkecil menggunakan tipe **`INTEGER`** (misalnya menyimpan Rp15.500 dalam satuan sen `1550000`) atau gunakan tipe **`DECIMAL(15, 2)`** di SQL yang menyimpan angka secara eksak dalam basis 10.
 
 ---
