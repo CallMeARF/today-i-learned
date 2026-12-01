@@ -28,6 +28,7 @@
 - [2026-11-28: Mengapa `utf8mb4` Wajib Digunakan di MySQL/MariaDB untuk Dukungan Emoji](#2026-11-28-mengapa-utf8mb4-wajib-digunakan-di-mysqlmariadb-untuk-dukungan-emoji)
 - [2026-11-29: Cara Kerja `ETag` dalam Menghemat Bandwidth HTTP Caching](#2026-11-29-cara-kerja-etag-dalam-menghemat-bandwidth-http-caching)
 - [2026-11-30: Mengapa `0.1 + 0.2 !== 0.3` dan Larangan Memakai `FLOAT` untuk Data Uang](#2026-11-30-mengapa-01--02--03-dan-larangan-memakai-float-untuk-data-uang)
+- [2026-12-01: Mengapa File Biner Besar Membuat Repositori Git Membengkak dan Cara Kerja Git LFS](#2026-12-01-mengapa-file-biner-besar-membuat-repositori-git-membengkak-dan-cara-kerja-git-lfs)
 
 ---
 
@@ -200,5 +201,13 @@ Pada permintaan berikutnya, _browser_ akan menyertakan nilai _hash_ tersebut mel
 Di hampir semua bahasa pemrograman modern (seperti JavaScript, PHP, dan Python), menjalankan ekspresi `0.1 + 0.2` menghasilkan `0.30000000000000004`, bukan `0.3`. Fenomena ini terjadi karena komputer menyimpan angka desimal pecahan menggunakan standar biner **_IEEE 754 floating-point_**. Sebagaimana pecahan `1/3` tidak bisa ditulis secara presisi dalam basis 10 (`0.3333...`), angka `0.1` dan `0.2` juga menjadi pecahan biner tak berujung dalam basis 2 sehingga harus dibulatkan di memori.
 
 Akibat pembulatan biner tersebut, tipe data `FLOAT` atau `DOUBLE` dilarang keras untuk menyimpan nominal uang, saldo, atau harga di aplikasi maupun _database_ karena selisih sekecil apa pun akan merusak rekonsiliasi akuntansi. Sebagai gantinya, simpan nilai mata uang dalam satuan terkecil menggunakan tipe **`INTEGER`** (misalnya menyimpan Rp15.500 dalam satuan sen `1550000`) atau gunakan tipe **`DECIMAL(15, 2)`** di SQL yang menyimpan angka secara eksak dalam basis 10.
+
+---
+
+### 2026-12-01: Mengapa File Biner Besar Membuat Repositori Git Membengkak dan Cara Kerja Git LFS
+
+Git dirancang sangat efisien untuk mengelola _source code_ berbasis teks karena mampu menyimpan selisih perubahan baris demi baris (_delta compression_). Namun, ketika file biner berukuran besar (seperti desain PSD, video, dataset, atau aset game) di-_commit_ ke repositori, Git menyimpan salinan utuh setiap versi file tersebut di dalam riwayat folder `.git`. Akibatnya, ukuran repositori membengkak drastis dan proses `git clone` menjadi sangat lambat bahkan jika file tersebut sudah dihapus pada _commit_ terbaru.
+
+Untuk mengatasi hal ini, gunakan ekstensi **Git LFS (_Large File Storage_)**. Alih-alih memasukkan isi file biner langsung ke riwayat Git, Git LFS hanya menyimpan **file penunjuk (_pointer file_)** berbentuk teks ringan (berisi _hash_ SHA-256 dan ukuran file), sementara file aslinya diunggah ke server penyimpanan terpisah. Dengan begitu, ukuran repositori lokal tetap ramping dan hanya versi file biner yang sedang di-_checkout_ saja yang diunduh.
 
 ---
