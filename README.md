@@ -29,6 +29,7 @@
 - [2026-11-29: Cara Kerja `ETag` dalam Menghemat Bandwidth HTTP Caching](#2026-11-29-cara-kerja-etag-dalam-menghemat-bandwidth-http-caching)
 - [2026-11-30: Mengapa `0.1 + 0.2 !== 0.3` dan Larangan Memakai `FLOAT` untuk Data Uang](#2026-11-30-mengapa-01--02--03-dan-larangan-memakai-float-untuk-data-uang)
 - [2026-12-01: Mengapa File Biner Besar Membuat Repositori Git Membengkak dan Cara Kerja Git LFS](#2026-12-01-mengapa-file-biner-besar-membuat-repositori-git-membengkak-dan-cara-kerja-git-lfs)
+- [2026-12-02: Mengapa `padding-top` dan `padding-bottom` Persentase di CSS Dihitung dari Lebar Elemen](#2026-12-02-mengapa-padding-top-dan-padding-bottom-persentase-di-css-dihitung-dari-lebar-elemen)
 
 ---
 
@@ -209,5 +210,13 @@ Akibat pembulatan biner tersebut, tipe data `FLOAT` atau `DOUBLE` dilarang keras
 Git dirancang sangat efisien untuk mengelola _source code_ berbasis teks karena mampu menyimpan selisih perubahan baris demi baris (_delta compression_). Namun, ketika file biner berukuran besar (seperti desain PSD, video, dataset, atau aset game) di-_commit_ ke repositori, Git menyimpan salinan utuh setiap versi file tersebut di dalam riwayat folder `.git`. Akibatnya, ukuran repositori membengkak drastis dan proses `git clone` menjadi sangat lambat bahkan jika file tersebut sudah dihapus pada _commit_ terbaru.
 
 Untuk mengatasi hal ini, gunakan ekstensi **Git LFS (_Large File Storage_)**. Alih-alih memasukkan isi file biner langsung ke riwayat Git, Git LFS hanya menyimpan **file penunjuk (_pointer file_)** berbentuk teks ringan (berisi _hash_ SHA-256 dan ukuran file), sementara file aslinya diunggah ke server penyimpanan terpisah. Dengan begitu, ukuran repositori lokal tetap ramping dan hanya versi file biner yang sedang di-_checkout_ saja yang diunduh.
+
+---
+
+### 2026-12-02: Mengapa `padding-top` dan `padding-bottom` Persentase di CSS Dihitung dari Lebar Elemen
+
+Dalam spesifikasi _CSS Box Model_, nilai persentase pada `padding-top`, `padding-bottom`, `margin-top`, maupun `margin-bottom` **tidak dihitung berdasarkan tinggi (`height`) elemen induknya**, melainkan berdasarkan **lebar (`width`)** dari _containing block_ tersebut. Jadi, aturan `padding-top: 50%` pada kotak selebar `400px` akan menghasilkan ruang atas sebesar `200px`, berapa pun tinggi kontainernya.
+
+Perilaku ini sengaja dirancang untuk mencegah siklus ketergantungan tak berujung (_infinite layout loop_), karena tinggi elemen induk secara alami bergantung pada tinggi dan _padding_ vertikal anak-anaknya. Sebelum properti modern `aspect-ratio: 16 / 9` didukung penuh oleh seluruh _browser_, para developer memanfaatkan aturan unik ini—dikenal sebagai **_Padding-Top Hack_** (`padding-top: 56.25%` karena $9 / 16 = 0.5625$)—untuk membuat kontainer video responsif yang rasionya selalu terkunci saat layar diubah ukurannya.
 
 ---
