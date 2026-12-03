@@ -30,6 +30,7 @@
 - [2026-11-30: Mengapa `0.1 + 0.2 !== 0.3` dan Larangan Memakai `FLOAT` untuk Data Uang](#2026-11-30-mengapa-01--02--03-dan-larangan-memakai-float-untuk-data-uang)
 - [2026-12-01: Mengapa File Biner Besar Membuat Repositori Git Membengkak dan Cara Kerja Git LFS](#2026-12-01-mengapa-file-biner-besar-membuat-repositori-git-membengkak-dan-cara-kerja-git-lfs)
 - [2026-12-02: Mengapa `padding-top` dan `padding-bottom` Persentase di CSS Dihitung dari Lebar Elemen](#2026-12-02-mengapa-padding-top-dan-padding-bottom-persentase-di-css-dihitung-dari-lebar-elemen)
+- [2026-12-03: Aturan Leftmost Prefix pada Composite Index SQL](#2026-12-03-aturan-leftmost-prefix-pada-composite-index-sql)
 
 ---
 
@@ -218,5 +219,13 @@ Untuk mengatasi hal ini, gunakan ekstensi **Git LFS (_Large File Storage_)**. Al
 Dalam spesifikasi _CSS Box Model_, nilai persentase pada `padding-top`, `padding-bottom`, `margin-top`, maupun `margin-bottom` **tidak dihitung berdasarkan tinggi (`height`) elemen induknya**, melainkan berdasarkan **lebar (`width`)** dari _containing block_ tersebut. Jadi, aturan `padding-top: 50%` pada kotak selebar `400px` akan menghasilkan ruang atas sebesar `200px`, berapa pun tinggi kontainernya.
 
 Perilaku ini sengaja dirancang untuk mencegah siklus ketergantungan tak berujung (_infinite layout loop_), karena tinggi elemen induk secara alami bergantung pada tinggi dan _padding_ vertikal anak-anaknya. Sebelum properti modern `aspect-ratio: 16 / 9` didukung penuh oleh seluruh _browser_, para developer memanfaatkan aturan unik ini—dikenal sebagai **_Padding-Top Hack_** (`padding-top: 56.25%` karena $9 / 16 = 0.5625$)—untuk membuat kontainer video responsif yang rasionya selalu terkunci saat layar diubah ukurannya.
+
+---
+
+### 2026-12-03: Aturan Leftmost Prefix pada Composite Index SQL
+
+Saat membuat _composite index_ (indeks pada beberapa kolom sekaligus, misalnya `INDEX (status, category_id, created_at)`), _database_ menyusun data terurut secara hierarkis dari kolom paling kiri ke kanan—mirip seperti buku telepon yang diurutkan berdasarkan nama belakang lebih dulu, baru nama depan. Akibatnya, indeks ini mematuhi aturan **_Leftmost Prefix_**: indeks hanya efektif digunakan jika kondisi `WHERE` menyertakan awalan kolom dari paling kiri secara berurutan.
+
+Query yang memfilter `status` saja, `status` + `category_id`, atau ketiganya sekaligus akan memanfaatkan indeks tersebut dengan sangat cepat. Sebaliknya, jika query hanya memfilter kolom tengah atau kanan tanpa menyertakan kolom paling kiri (misalnya langsung `WHERE category_id = 5` tanpa `status`), _database_ tidak bisa melompat langsung di dalam struktur B-Tree dan terpaksa melakukan _full table scan_. Karena itu, letakkan kolom dengan tingkat selektivitas tinggi atau yang paling sering muncul di klausa `WHERE` pada urutan paling kiri saat merancang _composite index_.
 
 ---
