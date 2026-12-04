@@ -31,6 +31,7 @@
 - [2026-12-01: Mengapa File Biner Besar Membuat Repositori Git Membengkak dan Cara Kerja Git LFS](#2026-12-01-mengapa-file-biner-besar-membuat-repositori-git-membengkak-dan-cara-kerja-git-lfs)
 - [2026-12-02: Mengapa `padding-top` dan `padding-bottom` Persentase di CSS Dihitung dari Lebar Elemen](#2026-12-02-mengapa-padding-top-dan-padding-bottom-persentase-di-css-dihitung-dari-lebar-elemen)
 - [2026-12-03: Aturan Leftmost Prefix pada Composite Index SQL](#2026-12-03-aturan-leftmost-prefix-pada-composite-index-sql)
+- [2026-12-04: Mengapa `Promise.then()` Selalu Dieksekusi Sebelum `setTimeout(..., 0)` di Event Loop](#2026-12-04-mengapa-promisethen-selalu-dieksekusi-sebelum-settimeout-0-di-event-loop)
 
 ---
 
@@ -227,5 +228,13 @@ Perilaku ini sengaja dirancang untuk mencegah siklus ketergantungan tak berujung
 Saat membuat _composite index_ (indeks pada beberapa kolom sekaligus, misalnya `INDEX (status, category_id, created_at)`), _database_ menyusun data terurut secara hierarkis dari kolom paling kiri ke kanan—mirip seperti buku telepon yang diurutkan berdasarkan nama belakang lebih dulu, baru nama depan. Akibatnya, indeks ini mematuhi aturan **_Leftmost Prefix_**: indeks hanya efektif digunakan jika kondisi `WHERE` menyertakan awalan kolom dari paling kiri secara berurutan.
 
 Query yang memfilter `status` saja, `status` + `category_id`, atau ketiganya sekaligus akan memanfaatkan indeks tersebut dengan sangat cepat. Sebaliknya, jika query hanya memfilter kolom tengah atau kanan tanpa menyertakan kolom paling kiri (misalnya langsung `WHERE category_id = 5` tanpa `status`), _database_ tidak bisa melompat langsung di dalam struktur B-Tree dan terpaksa melakukan _full table scan_. Karena itu, letakkan kolom dengan tingkat selektivitas tinggi atau yang paling sering muncul di klausa `WHERE` pada urutan paling kiri saat merancang _composite index_.
+
+---
+
+### 2026-12-04: Mengapa `Promise.then()` Selalu Dieksekusi Sebelum `setTimeout(..., 0)` di Event Loop
+
+Meskipun `setTimeout(fn, 0)` diberi jeda `0` milidetik, _callback_ di dalamnya akan selalu dieksekusi **setelah** seluruh _callback_ milik `Promise.then()` selesai dijalankan. Hal ini terjadi karena _JavaScript Event Loop_ membagi tugas _asynchronous_ ke dalam dua antrean dengan prioritas berbeda: **_Microtask Queue_** (untuk `Promise.then/catch/finally`, `queueMicrotask`, dan `MutationObserver`) serta **_Macrotask / Task Queue_** (untuk `setTimeout`, `setInterval`, dan event I/O).
+
+Setiap kali _Call Stack_ kosong setelah menjalankan kode sinkron, _Event Loop_ wajib menguras **seluruh** antrean di dalam _Microtask Queue_ sampai benar-benar habis sebelum mengambil satu tugas pun dari _Macrotask Queue_ dan melakukan _rendering_ UI. Karena itu, berhati-hatilah membuat _Promise_ rekursif tanpa batas karena _microtask_ yang terus bertambah akan memblokir _browser_ dari memperbarui tampilan layar (_UI starvation_).
 
 ---
