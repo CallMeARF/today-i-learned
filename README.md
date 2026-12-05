@@ -32,6 +32,7 @@
 - [2026-12-02: Mengapa `padding-top` dan `padding-bottom` Persentase di CSS Dihitung dari Lebar Elemen](#2026-12-02-mengapa-padding-top-dan-padding-bottom-persentase-di-css-dihitung-dari-lebar-elemen)
 - [2026-12-03: Aturan Leftmost Prefix pada Composite Index SQL](#2026-12-03-aturan-leftmost-prefix-pada-composite-index-sql)
 - [2026-12-04: Mengapa `Promise.then()` Selalu Dieksekusi Sebelum `setTimeout(..., 0)` di Event Loop](#2026-12-04-mengapa-promisethen-selalu-dieksekusi-sebelum-settimeout-0-di-event-loop)
+- [2026-12-05: Bagaimana Preflight Request (`OPTIONS`) Bekerja pada mekanisme CORS](#2026-12-05-bagaimana-preflight-request-options-bekerja-pada-mekanisme-cors)
 
 ---
 
@@ -236,5 +237,13 @@ Query yang memfilter `status` saja, `status` + `category_id`, atau ketiganya sek
 Meskipun `setTimeout(fn, 0)` diberi jeda `0` milidetik, _callback_ di dalamnya akan selalu dieksekusi **setelah** seluruh _callback_ milik `Promise.then()` selesai dijalankan. Hal ini terjadi karena _JavaScript Event Loop_ membagi tugas _asynchronous_ ke dalam dua antrean dengan prioritas berbeda: **_Microtask Queue_** (untuk `Promise.then/catch/finally`, `queueMicrotask`, dan `MutationObserver`) serta **_Macrotask / Task Queue_** (untuk `setTimeout`, `setInterval`, dan event I/O).
 
 Setiap kali _Call Stack_ kosong setelah menjalankan kode sinkron, _Event Loop_ wajib menguras **seluruh** antrean di dalam _Microtask Queue_ sampai benar-benar habis sebelum mengambil satu tugas pun dari _Macrotask Queue_ dan melakukan _rendering_ UI. Karena itu, berhati-hatilah membuat _Promise_ rekursif tanpa batas karena _microtask_ yang terus bertambah akan memblokir _browser_ dari memperbarui tampilan layar (_UI starvation_).
+
+---
+
+### 2026-12-05: Bagaimana Preflight Request (`OPTIONS`) Bekerja pada mekanisme CORS
+
+_Cross-Origin Resource Sharing_ (CORS) adalah mekanisme keamanan _browser_ yang membatasi aplikasi web dari satu _origin_ (kombinasi protokol, domain, dan _port_) agar tidak sembarangan membaca data dari _origin_ lain. Ketika _frontend_ mengirim permintaan lintas domain yang dianggap "tidak sederhana"—seperti metode `PUT`/`DELETE`, menyertakan _header_ `Authorization`, atau memakai `Content-Type: application/json`—_browser_ tidak langsung mengirim _request_ utamanya.
+
+Sebagai gantinya, _browser_ terlebih dahulu mengirim permintaan pengecekan otomatis bernama **_Preflight Request_** menggunakan metode HTTP **`OPTIONS`**. Server tujuan harus membalas dengan _header_ izin yang sesuai seperti `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, dan `Access-Control-Allow-Headers`. Jika salah satu _header_ tersebut tidak diizinkan server, _browser_ akan langsung memblokir _request_ utama demi mencegah modifikasi data tanpa izin di server pihak ketiga.
 
 ---
