@@ -33,6 +33,7 @@
 - [2026-12-03: Aturan Leftmost Prefix pada Composite Index SQL](#2026-12-03-aturan-leftmost-prefix-pada-composite-index-sql)
 - [2026-12-04: Mengapa `Promise.then()` Selalu Dieksekusi Sebelum `setTimeout(..., 0)` di Event Loop](#2026-12-04-mengapa-promisethen-selalu-dieksekusi-sebelum-settimeout-0-di-event-loop)
 - [2026-12-05: Bagaimana Preflight Request (`OPTIONS`) Bekerja pada mekanisme CORS](#2026-12-05-bagaimana-preflight-request-options-bekerja-pada-mekanisme-cors)
+- [2026-12-06: Pentingnya Konsep Idempotency dalam Desain REST API](#2026-12-06-pentingnya-konsep-idempotency-dalam-desain-rest-api)
 
 ---
 
@@ -245,5 +246,13 @@ Setiap kali _Call Stack_ kosong setelah menjalankan kode sinkron, _Event Loop_ w
 _Cross-Origin Resource Sharing_ (CORS) adalah mekanisme keamanan _browser_ yang membatasi aplikasi web dari satu _origin_ (kombinasi protokol, domain, dan _port_) agar tidak sembarangan membaca data dari _origin_ lain. Ketika _frontend_ mengirim permintaan lintas domain yang dianggap "tidak sederhana"—seperti metode `PUT`/`DELETE`, menyertakan _header_ `Authorization`, atau memakai `Content-Type: application/json`—_browser_ tidak langsung mengirim _request_ utamanya.
 
 Sebagai gantinya, _browser_ terlebih dahulu mengirim permintaan pengecekan otomatis bernama **_Preflight Request_** menggunakan metode HTTP **`OPTIONS`**. Server tujuan harus membalas dengan _header_ izin yang sesuai seperti `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, dan `Access-Control-Allow-Headers`. Jika salah satu _header_ tersebut tidak diizinkan server, _browser_ akan langsung memblokir _request_ utama demi mencegah modifikasi data tanpa izin di server pihak ketiga.
+
+---
+
+### 2026-12-06: Pentingnya Konsep Idempotency dalam Desain REST API
+
+Dalam desain sistem terdistribusi dan REST API, sebuah operasi bersifat **_idempotent_** apabila pemanggilan berulang kali dengan parameter yang sama menghasilkan status akhir di server yang identik dengan memanggilnya satu kali. Secara spesifikasi HTTP, metode `GET`, `PUT`, dan `DELETE` dirancang bersifat _idempotent_, sedangkan `POST` tidak—artinya mengirim permintaan `POST` dua kali secara alami akan membuat dua baris data baru.
+
+Masalah muncul ketika koneksi jaringan terputus tepat setelah server memproses transaksi pembayaran, lalu aplikasi klien melakukan _retry_ otomatis. Untuk mencegah pengguna tertagih dua kali, API modern mewajibkan klien menyertakan header unik **`Idempotency-Key`** (misalnya UUID v4) pada permintaan `POST`. Server menyimpan kunci tersebut bersama hasil respons pertamanya di _cache_ (seperti Redis), sehingga jika _request_ dengan kunci yang sama masuk kembali, server langsung mengembalikan respons sebelumnya tanpa mengeksekusi ulang transaksi.
 
 ---
