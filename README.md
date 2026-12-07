@@ -34,6 +34,7 @@
 - [2026-12-04: Mengapa `Promise.then()` Selalu Dieksekusi Sebelum `setTimeout(..., 0)` di Event Loop](#2026-12-04-mengapa-promisethen-selalu-dieksekusi-sebelum-settimeout-0-di-event-loop)
 - [2026-12-05: Bagaimana Preflight Request (`OPTIONS`) Bekerja pada mekanisme CORS](#2026-12-05-bagaimana-preflight-request-options-bekerja-pada-mekanisme-cors)
 - [2026-12-06: Pentingnya Konsep Idempotency dalam Desain REST API](#2026-12-06-pentingnya-konsep-idempotency-dalam-desain-rest-api)
+- [2026-12-07: Optimistic Locking vs Pessimistic Locking untuk Mencegah Race Condition di Database](#2026-12-07-optimistic-locking-vs-pessimistic-locking-untuk-mencegah-race-condition-di-database)
 
 ---
 
@@ -254,5 +255,14 @@ Sebagai gantinya, _browser_ terlebih dahulu mengirim permintaan pengecekan otoma
 Dalam desain sistem terdistribusi dan REST API, sebuah operasi bersifat **_idempotent_** apabila pemanggilan berulang kali dengan parameter yang sama menghasilkan status akhir di server yang identik dengan memanggilnya satu kali. Secara spesifikasi HTTP, metode `GET`, `PUT`, dan `DELETE` dirancang bersifat _idempotent_, sedangkan `POST` tidak—artinya mengirim permintaan `POST` dua kali secara alami akan membuat dua baris data baru.
 
 Masalah muncul ketika koneksi jaringan terputus tepat setelah server memproses transaksi pembayaran, lalu aplikasi klien melakukan _retry_ otomatis. Untuk mencegah pengguna tertagih dua kali, API modern mewajibkan klien menyertakan header unik **`Idempotency-Key`** (misalnya UUID v4) pada permintaan `POST`. Server menyimpan kunci tersebut bersama hasil respons pertamanya di _cache_ (seperti Redis), sehingga jika _request_ dengan kunci yang sama masuk kembali, server langsung mengembalikan respons sebelumnya tanpa mengeksekusi ulang transaksi.
+
+---
+
+### 2026-12-07: Optimistic Locking vs Pessimistic Locking untuk Mencegah Race Condition di Database
+
+Ketika dua pengguna membeli barang dengan sisa stok `1` pada milidetik yang sama, keduanya bisa sama-sama membaca `stock = 1` dan melakukan pengurangan hingga stok menjadi minus (_race condition_). Untuk menjaga konsistensi data, _database_ menyediakan dua strategi penguncian (_locking_):
+
+- **_Pessimistic Locking_** (`SELECT ... FOR UPDATE`): Mengunci baris data sejak pertama kali dibaca di dalam transaksi hingga `COMMIT` selesai. Transaksi lain yang mencoba mengakses baris tersebut dipaksa mengantre. Strategi ini aman untuk sistem dengan tingkat tabrakan data sangat tinggi (_high contention_), tetapi berisiko memperlambat performa atau memicu _deadlock_.
+- **_Optimistic Locking_**: Tidak mengunci baris saat dibaca, melainkan menambahkan kolom penanda seperti `version` (atau `updated_at`). Saat menyimpan perubahan, query menyertakan syarat versi awal (`UPDATE products SET stock = 0, version = 2 WHERE id = 10 AND version = 1`). Jika baris yang terpengaruh bernilai `0`, artinya data sudah diubah transaksi lain sehingga aplikasi dapat membatalkan atau mengulang proses (_retry_) tanpa menahan koneksi _database_.
 
 ---
