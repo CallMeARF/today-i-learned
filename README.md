@@ -35,6 +35,7 @@
 - [2026-12-05: Bagaimana Preflight Request (`OPTIONS`) Bekerja pada mekanisme CORS](#2026-12-05-bagaimana-preflight-request-options-bekerja-pada-mekanisme-cors)
 - [2026-12-06: Pentingnya Konsep Idempotency dalam Desain REST API](#2026-12-06-pentingnya-konsep-idempotency-dalam-desain-rest-api)
 - [2026-12-07: Optimistic Locking vs Pessimistic Locking untuk Mencegah Race Condition di Database](#2026-12-07-optimistic-locking-vs-pessimistic-locking-untuk-mencegah-race-condition-di-database)
+- [2026-12-08: Mengapa Algoritma Hash Cepat (MD5/SHA-256) Berbahaya untuk Menyimpan Password](#2026-12-08-mengapa-algoritma-hash-cepat-md5sha-256-berbahaya-untuk-menyimpan-password)
 
 ---
 
@@ -264,5 +265,13 @@ Ketika dua pengguna membeli barang dengan sisa stok `1` pada milidetik yang sama
 
 - **_Pessimistic Locking_** (`SELECT ... FOR UPDATE`): Mengunci baris data sejak pertama kali dibaca di dalam transaksi hingga `COMMIT` selesai. Transaksi lain yang mencoba mengakses baris tersebut dipaksa mengantre. Strategi ini aman untuk sistem dengan tingkat tabrakan data sangat tinggi (_high contention_), tetapi berisiko memperlambat performa atau memicu _deadlock_.
 - **_Optimistic Locking_**: Tidak mengunci baris saat dibaca, melainkan menambahkan kolom penanda seperti `version` (atau `updated_at`). Saat menyimpan perubahan, query menyertakan syarat versi awal (`UPDATE products SET stock = 0, version = 2 WHERE id = 10 AND version = 1`). Jika baris yang terpengaruh bernilai `0`, artinya data sudah diubah transaksi lain sehingga aplikasi dapat membatalkan atau mengulang proses (_retry_) tanpa menahan koneksi _database_.
+
+---
+
+### 2026-12-08: Mengapa Algoritma Hash Cepat (MD5/SHA-256) Berbahaya untuk Menyimpan Password
+
+Algoritma _cryptographic hash_ standar seperti MD5, SHA-1, maupun SHA-256 dirancang untuk **kecepatan eksekusi setinggi mungkin** agar verifikasi integritas file berukuran besar berlangsung instan. Namun, kecepatan tinggi ini justru menjadi kelemahan fatal ketika digunakan untuk menyimpan _password_ pengguna: GPU modern mampu menghitung puluhan miliar _hash_ SHA-256 per detik, sehingga penyerang yang berhasil membocorkan isi _database_ dapat memecahkan _password_ dengan teknik _brute-force_ dalam hitungan menit.
+
+Untuk mengamankan _password_, aplikasi wajib menggunakan algoritma **_Password Hashing_ yang sengaja dibuat lambat dan boros memori (_memory-hard_)** seperti **Argon2id** (rekomendasi utama OWASP dan _default_ di Laravel modern) atau **bcrypt**. Algoritma ini menyematkan **_salt_ acak** secara otomatis untuk menggagalkan serangan _Rainbow Table_, sekaligus menyediakan parameter _cost factor_ (iterasi dan konsumsi RAM) yang memaksa proses verifikasi memakan waktu beberapa ratus milidetik—tidak terasa bagi pengguna yang _login_, tetapi melumpuhkan upaya tebakan miliaran kombinasi oleh peretas.
 
 ---
