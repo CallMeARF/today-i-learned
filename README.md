@@ -36,6 +36,7 @@
 - [2026-12-06: Pentingnya Konsep Idempotency dalam Desain REST API](#2026-12-06-pentingnya-konsep-idempotency-dalam-desain-rest-api)
 - [2026-12-07: Optimistic Locking vs Pessimistic Locking untuk Mencegah Race Condition di Database](#2026-12-07-optimistic-locking-vs-pessimistic-locking-untuk-mencegah-race-condition-di-database)
 - [2026-12-08: Mengapa Algoritma Hash Cepat (MD5/SHA-256) Berbahaya untuk Menyimpan Password](#2026-12-08-mengapa-algoritma-hash-cepat-md5sha-256-berbahaya-untuk-menyimpan-password)
+- [2026-12-09: Perbedaan Atribut `defer` dan `async` saat Memuat File JavaScript di HTML](#2026-12-09-perbedaan-atribut-defer-dan-async-saat-memuat-file-javascript-di-html)
 
 ---
 
@@ -273,5 +274,14 @@ Ketika dua pengguna membeli barang dengan sisa stok `1` pada milidetik yang sama
 Algoritma _cryptographic hash_ standar seperti MD5, SHA-1, maupun SHA-256 dirancang untuk **kecepatan eksekusi setinggi mungkin** agar verifikasi integritas file berukuran besar berlangsung instan. Namun, kecepatan tinggi ini justru menjadi kelemahan fatal ketika digunakan untuk menyimpan _password_ pengguna: GPU modern mampu menghitung puluhan miliar _hash_ SHA-256 per detik, sehingga penyerang yang berhasil membocorkan isi _database_ dapat memecahkan _password_ dengan teknik _brute-force_ dalam hitungan menit.
 
 Untuk mengamankan _password_, aplikasi wajib menggunakan algoritma **_Password Hashing_ yang sengaja dibuat lambat dan boros memori (_memory-hard_)** seperti **Argon2id** (rekomendasi utama OWASP dan _default_ di Laravel modern) atau **bcrypt**. Algoritma ini menyematkan **_salt_ acak** secara otomatis untuk menggagalkan serangan _Rainbow Table_, sekaligus menyediakan parameter _cost factor_ (iterasi dan konsumsi RAM) yang memaksa proses verifikasi memakan waktu beberapa ratus milidetik—tidak terasa bagi pengguna yang _login_, tetapi melumpuhkan upaya tebakan miliaran kombinasi oleh peretas.
+
+---
+
+### 2026-12-09: Perbedaan Atribut `defer` dan `async` saat Memuat File JavaScript di HTML
+
+Secara bawaan, ketika _browser_ menemukan tag `<script src="app.js"></script>` tanpa atribut tambahan di dalam `<head>`, proses penguraian HTML (_HTML parsing_) langsung dihentikan sementara hingga _script_ selesai diunduh dan dieksekusi—fenomena yang dikenal sebagai _render-blocking_. Untuk mencegah halaman tampak kosong terlalu lama, HTML5 menyediakan dua atribut non-pemblokir:
+
+- **`async`**: _Script_ diunduh secara paralel di latar belakang sambil HTML terus diurai, lalu **langsung dieksekusi begitu selesai diunduh** (menjeda _parsing_ HTML sejenak). Urutan eksekusi antarfile `async` tidak dijamin karena yang selesai diunduh lebih dulu akan berjalan lebih dulu—cocok untuk skrip independen seperti _analytics_.
+- **`defer`**: _Script_ juga diunduh secara paralel di latar belakang, tetapi eksekusinya **ditunda hingga seluruh dokumen HTML selesai diurai** (tepat sebelum _event_ `DOMContentLoaded`). Keunggulannya, `defer` menjaga urutan eksekusi sesuai susunan tag di HTML dan memastikan seluruh elemen DOM sudah siap diakses.
 
 ---
