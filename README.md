@@ -37,6 +37,7 @@
 - [2026-12-07: Optimistic Locking vs Pessimistic Locking untuk Mencegah Race Condition di Database](#2026-12-07-optimistic-locking-vs-pessimistic-locking-untuk-mencegah-race-condition-di-database)
 - [2026-12-08: Mengapa Algoritma Hash Cepat (MD5/SHA-256) Berbahaya untuk Menyimpan Password](#2026-12-08-mengapa-algoritma-hash-cepat-md5sha-256-berbahaya-untuk-menyimpan-password)
 - [2026-12-09: Perbedaan Atribut `defer` dan `async` saat Memuat File JavaScript di HTML](#2026-12-09-perbedaan-atribut-defer-dan-async-saat-memuat-file-javascript-di-html)
+- [2026-12-10: Mengapa Dua String yang Terlihat Identik Bisa Bernilai `false` Saat Dibandingkan (Unicode Normalization)](#2026-12-10-mengapa-dua-string-yang-terlihat-identik-bisa-bernilai-false-saat-dibandingkan-unicode-normalization)
 
 ---
 
@@ -283,5 +284,13 @@ Secara bawaan, ketika _browser_ menemukan tag `<script src="app.js"></script>` t
 
 - **`async`**: _Script_ diunduh secara paralel di latar belakang sambil HTML terus diurai, lalu **langsung dieksekusi begitu selesai diunduh** (menjeda _parsing_ HTML sejenak). Urutan eksekusi antarfile `async` tidak dijamin karena yang selesai diunduh lebih dulu akan berjalan lebih dulu—cocok untuk skrip independen seperti _analytics_.
 - **`defer`**: _Script_ juga diunduh secara paralel di latar belakang, tetapi eksekusinya **ditunda hingga seluruh dokumen HTML selesai diurai** (tepat sebelum _event_ `DOMContentLoaded`). Keunggulannya, `defer` menjaga urutan eksekusi sesuai susunan tag di HTML dan memastikan seluruh elemen DOM sudah siap diakses.
+
+---
+
+### 2026-12-10: Mengapa Dua String yang Terlihat Identik Bisa Bernilai `false` Saat Dibandingkan (Unicode Normalization)
+
+Dalam standar Unicode, satu karakter beraksen seperti `é` dapat direpresentasikan dengan dua urutan biner yang berbeda: bentuk **Composed (NFC)** sebagai satu _code point_ tunggal (`U+00E9`), atau bentuk **Decomposed (NFD)** sebagai kombinasi huruf dasar `e` (`U+0065`) diikuti tanda aksen terpisah `´` (`U+0301`). Meskipun kedua teks tampil identik di layar, perbandingan string biasa (`"é" === "e\u0301"`) akan menghasilkan **`false`** karena panjang _byte_ dan susunan kodenya berbeda.
+
+Perbedaan ini sering memicu _bug_ pada fitur pencarian, validasi _slug_, maupun sinkronisasi nama file (macOS secara _default_ menggunakan varian NFD pada sistem filenya, sementara Windows dan Linux umumnya memakai NFC). Sebelum membandingkan atau menyimpan input teks dari pengguna ke _database_, lakukan normalisasi terlebih dahulu menggunakan metode bawaan bahasa pemrograman seperti `str.normalize('NFC')` di JavaScript atau kelas `Normalizer::normalize($str, Normalizer::FORM_C)` di PHP.
 
 ---
