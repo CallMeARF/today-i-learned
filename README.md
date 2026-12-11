@@ -38,6 +38,7 @@
 - [2026-12-08: Mengapa Algoritma Hash Cepat (MD5/SHA-256) Berbahaya untuk Menyimpan Password](#2026-12-08-mengapa-algoritma-hash-cepat-md5sha-256-berbahaya-untuk-menyimpan-password)
 - [2026-12-09: Perbedaan Atribut `defer` dan `async` saat Memuat File JavaScript di HTML](#2026-12-09-perbedaan-atribut-defer-dan-async-saat-memuat-file-javascript-di-html)
 - [2026-12-10: Mengapa Dua String yang Terlihat Identik Bisa Bernilai `false` Saat Dibandingkan (Unicode Normalization)](#2026-12-10-mengapa-dua-string-yang-terlihat-identik-bisa-bernilai-false-saat-dibandingkan-unicode-normalization)
+- [2026-12-11: Perbedaan `git merge` dan `git rebase` serta Aturan Emas Rebase](#2026-12-11-perbedaan-git-merge-dan-git-rebase-serta-aturan-emas-rebase)
 
 ---
 
@@ -292,5 +293,13 @@ Secara bawaan, ketika _browser_ menemukan tag `<script src="app.js"></script>` t
 Dalam standar Unicode, satu karakter beraksen seperti `é` dapat direpresentasikan dengan dua urutan biner yang berbeda: bentuk **Composed (NFC)** sebagai satu _code point_ tunggal (`U+00E9`), atau bentuk **Decomposed (NFD)** sebagai kombinasi huruf dasar `e` (`U+0065`) diikuti tanda aksen terpisah `´` (`U+0301`). Meskipun kedua teks tampil identik di layar, perbandingan string biasa (`"é" === "e\u0301"`) akan menghasilkan **`false`** karena panjang _byte_ dan susunan kodenya berbeda.
 
 Perbedaan ini sering memicu _bug_ pada fitur pencarian, validasi _slug_, maupun sinkronisasi nama file (macOS secara _default_ menggunakan varian NFD pada sistem filenya, sementara Windows dan Linux umumnya memakai NFC). Sebelum membandingkan atau menyimpan input teks dari pengguna ke _database_, lakukan normalisasi terlebih dahulu menggunakan metode bawaan bahasa pemrograman seperti `str.normalize('NFC')` di JavaScript atau kelas `Normalizer::normalize($str, Normalizer::FORM_C)` di PHP.
+
+---
+
+### 2026-12-11: Perbedaan `git merge` dan `git rebase` serta Aturan Emas Rebase
+
+Baik `git merge` maupun `git rebase` bertujuan mengintegrasikan perubahan dari satu _branch_ ke _branch_ lain, tetapi keduanya membentuk riwayat _commit_ yang berbeda. **`git merge`** menggabungkan dua cabang dengan membuat satu **_merge commit_** baru sehingga riwayat percabangan tetap terlihat apa adanya. Sebaliknya, **`git rebase`** memindahkan pangkal _branch_ fitur ke ujung _commit_ terbaru di _branch_ target dengan menulis ulang (_rewrite_) setiap _commit_ menjadi _hash_ baru, menghasilkan riwayat proyek yang lurus dan linear.
+
+Karena `git rebase` mengubah _hash_ _commit_ yang sudah ada, selalu terapkan **Aturan Emas Rebase (_Golden Rule of Rebasing_)**: **jangan pernah melakukan _rebase_ pada _branch_ publik yang digunakan bersama developer lain** (seperti `main` atau `develop`). Gunakan `git rebase` hanya untuk merapikan _commit_ di _branch_ fitur lokal pribadi sebelum diajukan lewat _Pull Request_.
 
 ---
