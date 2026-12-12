@@ -39,6 +39,7 @@
 - [2026-12-09: Perbedaan Atribut `defer` dan `async` saat Memuat File JavaScript di HTML](#2026-12-09-perbedaan-atribut-defer-dan-async-saat-memuat-file-javascript-di-html)
 - [2026-12-10: Mengapa Dua String yang Terlihat Identik Bisa Bernilai `false` Saat Dibandingkan (Unicode Normalization)](#2026-12-10-mengapa-dua-string-yang-terlihat-identik-bisa-bernilai-false-saat-dibandingkan-unicode-normalization)
 - [2026-12-11: Perbedaan `git merge` dan `git rebase` serta Aturan Emas Rebase](#2026-12-11-perbedaan-git-merge-dan-git-rebase-serta-aturan-emas-rebase)
+- [2026-12-12: Payload JWT Bukanlah Terenkripsi Melainkan Hanya Di-encode Base64Url](#2026-12-12-payload-jwt-bukanlah-terenkripsi-melainkan-hanya-di-encode-base64url)
 
 ---
 
@@ -301,5 +302,13 @@ Perbedaan ini sering memicu _bug_ pada fitur pencarian, validasi _slug_, maupun 
 Baik `git merge` maupun `git rebase` bertujuan mengintegrasikan perubahan dari satu _branch_ ke _branch_ lain, tetapi keduanya membentuk riwayat _commit_ yang berbeda. **`git merge`** menggabungkan dua cabang dengan membuat satu **_merge commit_** baru sehingga riwayat percabangan tetap terlihat apa adanya. Sebaliknya, **`git rebase`** memindahkan pangkal _branch_ fitur ke ujung _commit_ terbaru di _branch_ target dengan menulis ulang (_rewrite_) setiap _commit_ menjadi _hash_ baru, menghasilkan riwayat proyek yang lurus dan linear.
 
 Karena `git rebase` mengubah _hash_ _commit_ yang sudah ada, selalu terapkan **Aturan Emas Rebase (_Golden Rule of Rebasing_)**: **jangan pernah melakukan _rebase_ pada _branch_ publik yang digunakan bersama developer lain** (seperti `main` atau `develop`). Gunakan `git rebase` hanya untuk merapikan _commit_ di _branch_ fitur lokal pribadi sebelum diajukan lewat _Pull Request_.
+
+---
+
+### 2026-12-12: Payload JWT Bukanlah Terenkripsi Melainkan Hanya Di-encode Base64Url
+
+Salah satu kesalahpahaman paling umum dalam autentikasi web adalah menganggap isi _JSON Web Token_ (JWT) aman dari intipan karena tampil dalam format karakter acak yang dipisahkan dua titik (`header.payload.signature`). Faktanya, bagian **_payload_** pada standar JWT (JWS) **tidak dienkripsi sama sekali**, melainkan hanya di-_encode_ menggunakan format **Base64Url** agar aman dikirim melalui _header_ HTTP maupun URL.
+
+Siapa pun yang mendapatkan token tersebut dapat langsung menyalin bagian tengahnya dan menerjemahkannya kembali menjadi teks JSON utuh dalam hitungan detik tanpa memerlukan kunci rahasia (_secret key_). Fungsi _signature_ pada JWT hanyalah menjamin **integritas data** (memastikan token tidak dimodifikasi di tengah jalan), bukan kerahasiaannya. Karena itu, jangan pernah menyimpan _password_, nomor identitas, atau data rahasia pengguna di dalam _payload_ JWT—cukup sertakan informasi identifikasi publik seperti `user_id` atau _role_.
 
 ---
