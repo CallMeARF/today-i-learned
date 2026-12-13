@@ -40,6 +40,7 @@
 - [2026-12-10: Mengapa Dua String yang Terlihat Identik Bisa Bernilai `false` Saat Dibandingkan (Unicode Normalization)](#2026-12-10-mengapa-dua-string-yang-terlihat-identik-bisa-bernilai-false-saat-dibandingkan-unicode-normalization)
 - [2026-12-11: Perbedaan `git merge` dan `git rebase` serta Aturan Emas Rebase](#2026-12-11-perbedaan-git-merge-dan-git-rebase-serta-aturan-emas-rebase)
 - [2026-12-12: Payload JWT Bukanlah Terenkripsi Melainkan Hanya Di-encode Base64Url](#2026-12-12-payload-jwt-bukanlah-terenkripsi-melainkan-hanya-di-encode-base64url)
+- [2026-12-13: Dilema Soft Delete vs Hard Delete dalam Perancangan Database](#2026-12-13-dilema-soft-delete-vs-hard-delete-dalam-perancangan-database)
 
 ---
 
@@ -310,5 +311,13 @@ Karena `git rebase` mengubah _hash_ _commit_ yang sudah ada, selalu terapkan **A
 Salah satu kesalahpahaman paling umum dalam autentikasi web adalah menganggap isi _JSON Web Token_ (JWT) aman dari intipan karena tampil dalam format karakter acak yang dipisahkan dua titik (`header.payload.signature`). Faktanya, bagian **_payload_** pada standar JWT (JWS) **tidak dienkripsi sama sekali**, melainkan hanya di-_encode_ menggunakan format **Base64Url** agar aman dikirim melalui _header_ HTTP maupun URL.
 
 Siapa pun yang mendapatkan token tersebut dapat langsung menyalin bagian tengahnya dan menerjemahkannya kembali menjadi teks JSON utuh dalam hitungan detik tanpa memerlukan kunci rahasia (_secret key_). Fungsi _signature_ pada JWT hanyalah menjamin **integritas data** (memastikan token tidak dimodifikasi di tengah jalan), bukan kerahasiaannya. Karena itu, jangan pernah menyimpan _password_, nomor identitas, atau data rahasia pengguna di dalam _payload_ JWT—cukup sertakan informasi identifikasi publik seperti `user_id` atau _role_.
+
+---
+
+### 2026-12-13: Dilema Soft Delete vs Hard Delete dalam Perancangan Database
+
+Saat menghapus baris data dari tabel, developer dihadapkan pada dua pendekatan utama: **_Hard Delete_** (menghapus baris secara permanen menggunakan `DELETE FROM ...`) dan **_Soft Delete_** (menandai baris sebagai terhapus lewat kolom seperti `deleted_at` tanpa benar-benar menghapusnya dari disk). Meskipun _Soft Delete_ memudahkan pemulihan data yang tidak sengaja terhapus serta menjaga jejak audit (_audit trail_), penerapannya secara menyeluruh ke semua tabel sering menimbulkan efek samping tersembunyi.
+
+Pertama, _Soft Delete_ merusak aturan **_Unique Constraint_** standar di SQL—misalnya, jika pengguna dengan email `budi@mail.com` dihapus secara _soft delete_, ia tidak bisa mendaftar ulang dengan email yang sama kecuali indeks uniknya dimodifikasi untuk menyertakan kolom `deleted_at` (yang perilaku nilai `NULL`-nya berbeda antar-DBMS). Kedua, ukuran tabel terus membengkak dan setiap query wajib menambahkan filter `WHERE deleted_at IS NULL`. Gunakan _Soft Delete_ secara selektif hanya untuk entitas bernilai tinggi (seperti transaksi atau artikel utama), dan terapkan _Hard Delete_ atau tabel arsip terpisah untuk data sementara maupun kepatuhan hak penghapusan data pribadi (GDPR).
 
 ---
