@@ -41,6 +41,7 @@
 - [2026-12-11: Perbedaan `git merge` dan `git rebase` serta Aturan Emas Rebase](#2026-12-11-perbedaan-git-merge-dan-git-rebase-serta-aturan-emas-rebase)
 - [2026-12-12: Payload JWT Bukanlah Terenkripsi Melainkan Hanya Di-encode Base64Url](#2026-12-12-payload-jwt-bukanlah-terenkripsi-melainkan-hanya-di-encode-base64url)
 - [2026-12-13: Dilema Soft Delete vs Hard Delete dalam Perancangan Database](#2026-12-13-dilema-soft-delete-vs-hard-delete-dalam-perancangan-database)
+- [2026-12-14: Bagaimana JavaScript Closure Bisa Memicu Memory Leak Jika Tidak Hati-hati](#2026-12-14-bagaimana-javascript-closure-bisa-memicu-memory-leak-jika-tidak-hati-hati)
 
 ---
 
@@ -319,5 +320,13 @@ Siapa pun yang mendapatkan token tersebut dapat langsung menyalin bagian tengahn
 Saat menghapus baris data dari tabel, developer dihadapkan pada dua pendekatan utama: **_Hard Delete_** (menghapus baris secara permanen menggunakan `DELETE FROM ...`) dan **_Soft Delete_** (menandai baris sebagai terhapus lewat kolom seperti `deleted_at` tanpa benar-benar menghapusnya dari disk). Meskipun _Soft Delete_ memudahkan pemulihan data yang tidak sengaja terhapus serta menjaga jejak audit (_audit trail_), penerapannya secara menyeluruh ke semua tabel sering menimbulkan efek samping tersembunyi.
 
 Pertama, _Soft Delete_ merusak aturan **_Unique Constraint_** standar di SQL—misalnya, jika pengguna dengan email `budi@mail.com` dihapus secara _soft delete_, ia tidak bisa mendaftar ulang dengan email yang sama kecuali indeks uniknya dimodifikasi untuk menyertakan kolom `deleted_at` (yang perilaku nilai `NULL`-nya berbeda antar-DBMS). Kedua, ukuran tabel terus membengkak dan setiap query wajib menambahkan filter `WHERE deleted_at IS NULL`. Gunakan _Soft Delete_ secara selektif hanya untuk entitas bernilai tinggi (seperti transaksi atau artikel utama), dan terapkan _Hard Delete_ atau tabel arsip terpisah untuk data sementara maupun kepatuhan hak penghapusan data pribadi (GDPR).
+
+---
+
+### 2026-12-14: Bagaimana JavaScript Closure Bisa Memicu Memory Leak Jika Tidak Hati-hati
+
+Dalam JavaScript, **_Closure_** memungkinkan sebuah fungsi bagian dalam (_inner function_) tetap mengakses variabel dari lingkup fungsi luarnya (_outer scope_) meskipun fungsi luar tersebut sudah selesai dieksekusi. Fitur ini sangat berguna untuk membuat _state_ privat, tetapi memiliki konsekuensi pada **_Garbage Collector_** (GC): selama referensi ke fungsi bagian dalam masih hidup (misalnya terpasang pada `addEventListener` atau `setInterval`), seluruh variabel yang direferensikan di lingkup luarnya **tidak akan pernah dibersihkan dari RAM**.
+
+Masalah semakin rumit karena mesin JavaScript seperti V8 berbagi satu objek lingkungan leksikal (_Lexical Environment_) untuk semua _closure_ yang lahir di dalam fungsi induk yang sama. Akibatnya, jika satu _closure_ kecil saja bertahan lama di memori sementara _closure_ lain di lingkup yang sama sempat menyentuh variabel array berukuran raksasa, seluruh array tersebut ikut tertahan di memori. Karena itu, selalu bersihkan _event listener_ dengan `removeEventListener`, hentikan timer dengan `clearInterval`, dan hindari menangkap objek DOM atau data besar di dalam _closure_ berumur panjang.
 
 ---
