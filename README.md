@@ -42,6 +42,7 @@
 - [2026-12-12: Payload JWT Bukanlah Terenkripsi Melainkan Hanya Di-encode Base64Url](#2026-12-12-payload-jwt-bukanlah-terenkripsi-melainkan-hanya-di-encode-base64url)
 - [2026-12-13: Dilema Soft Delete vs Hard Delete dalam Perancangan Database](#2026-12-13-dilema-soft-delete-vs-hard-delete-dalam-perancangan-database)
 - [2026-12-14: Bagaimana JavaScript Closure Bisa Memicu Memory Leak Jika Tidak Hati-hati](#2026-12-14-bagaimana-javascript-closure-bisa-memicu-memory-leak-jika-tidak-hati-hati)
+- [2026-12-15: Mengapa Perubahan Record DNS Tidak Langsung Aktif dan Peran TTL](#2026-12-15-mengapa-perubahan-record-dns-tidak-langsung-aktif-dan-peran-ttl)
 
 ---
 
@@ -328,5 +329,13 @@ Pertama, _Soft Delete_ merusak aturan **_Unique Constraint_** standar di SQL—m
 Dalam JavaScript, **_Closure_** memungkinkan sebuah fungsi bagian dalam (_inner function_) tetap mengakses variabel dari lingkup fungsi luarnya (_outer scope_) meskipun fungsi luar tersebut sudah selesai dieksekusi. Fitur ini sangat berguna untuk membuat _state_ privat, tetapi memiliki konsekuensi pada **_Garbage Collector_** (GC): selama referensi ke fungsi bagian dalam masih hidup (misalnya terpasang pada `addEventListener` atau `setInterval`), seluruh variabel yang direferensikan di lingkup luarnya **tidak akan pernah dibersihkan dari RAM**.
 
 Masalah semakin rumit karena mesin JavaScript seperti V8 berbagi satu objek lingkungan leksikal (_Lexical Environment_) untuk semua _closure_ yang lahir di dalam fungsi induk yang sama. Akibatnya, jika satu _closure_ kecil saja bertahan lama di memori sementara _closure_ lain di lingkup yang sama sempat menyentuh variabel array berukuran raksasa, seluruh array tersebut ikut tertahan di memori. Karena itu, selalu bersihkan _event listener_ dengan `removeEventListener`, hentikan timer dengan `clearInterval`, dan hindari menangkap objek DOM atau data besar di dalam _closure_ berumur panjang.
+
+---
+
+### 2026-12-15: Mengapa Perubahan Record DNS Tidak Langsung Aktif dan Peran TTL
+
+Saat mengganti alamat IP pada _A Record_ atau memindahkan _nameserver_ domain, perubahan tersebut sering kali belum terlihat oleh sebagian pengguna selama beberapa menit hingga berjam-jam. Fenomena yang dikenal sebagai **_DNS Propagation_** ini bukanlah proses penyebaran data dari pusat ke seluruh dunia, melainkan masa tunggu habisnya _cache_ DNS yang tersimpan di berbagai _DNS Resolver_ (seperti ISP, Google `8.8.8.8`, atau Cloudflare `1.1.1.1`) serta sistem operasi klien.
+
+Durasi penyimpanan _cache_ ini dikendalikan oleh nilai **_TTL (Time To Live)_** dalam satuan detik yang melekat pada setiap _record_ DNS. Jika nilai TTL diatur sebesar `3600` (1 jam), _resolver_ tidak akan bertanya ulang ke _authoritative nameserver_ selama 1 jam penuh sejak kueri terakhir. Karena itu, praktik terbaik sebelum melakukan migrasi _server_ adalah menurunkan nilai TTL menjadi `300` (5 menit) sehari sebelumnya, sehingga masa transisi berjalan cepat dan dapat segera dikembalikan jika terjadi gangguan.
 
 ---
