@@ -43,6 +43,7 @@
 - [2026-12-13: Dilema Soft Delete vs Hard Delete dalam Perancangan Database](#2026-12-13-dilema-soft-delete-vs-hard-delete-dalam-perancangan-database)
 - [2026-12-14: Bagaimana JavaScript Closure Bisa Memicu Memory Leak Jika Tidak Hati-hati](#2026-12-14-bagaimana-javascript-closure-bisa-memicu-memory-leak-jika-tidak-hati-hati)
 - [2026-12-15: Mengapa Perubahan Record DNS Tidak Langsung Aktif dan Peran TTL](#2026-12-15-mengapa-perubahan-record-dns-tidak-langsung-aktif-dan-peran-ttl)
+- [2026-12-16: Mengapa ID Angka Raksasa di JSON Bisa Berubah Nilai di JavaScript (`MAX_SAFE_INTEGER`)](#2026-12-16-mengapa-id-angka-raksasa-di-json-bisa-berubah-nilai-di-javascript-max_safe_integer)
 
 ---
 
@@ -337,5 +338,13 @@ Masalah semakin rumit karena mesin JavaScript seperti V8 berbagi satu objek ling
 Saat mengganti alamat IP pada _A Record_ atau memindahkan _nameserver_ domain, perubahan tersebut sering kali belum terlihat oleh sebagian pengguna selama beberapa menit hingga berjam-jam. Fenomena yang dikenal sebagai **_DNS Propagation_** ini bukanlah proses penyebaran data dari pusat ke seluruh dunia, melainkan masa tunggu habisnya _cache_ DNS yang tersimpan di berbagai _DNS Resolver_ (seperti ISP, Google `8.8.8.8`, atau Cloudflare `1.1.1.1`) serta sistem operasi klien.
 
 Durasi penyimpanan _cache_ ini dikendalikan oleh nilai **_TTL (Time To Live)_** dalam satuan detik yang melekat pada setiap _record_ DNS. Jika nilai TTL diatur sebesar `3600` (1 jam), _resolver_ tidak akan bertanya ulang ke _authoritative nameserver_ selama 1 jam penuh sejak kueri terakhir. Karena itu, praktik terbaik sebelum melakukan migrasi _server_ adalah menurunkan nilai TTL menjadi `300` (5 menit) sehari sebelumnya, sehingga masa transisi berjalan cepat dan dapat segera dikembalikan jika terjadi gangguan.
+
+---
+
+### 2026-12-16: Mengapa ID Angka Raksasa di JSON Bisa Berubah Nilai di JavaScript (`MAX_SAFE_INTEGER`)
+
+Spesifikasi JSON tidak membatasi panjang digit tipe data angka, sehingga _backend_ (seperti PHP atau database `BIGINT` 64-bit) dapat dengan mudah mengirim ID seperti `9007199254740993` di dalam respons API. Namun, saat respons JSON tersebut diurai oleh _browser_ melalui `JSON.parse()`, JavaScript menyimpan seluruh angka ke dalam tipe `Number` standar IEEE 754 64-bit yang hanya akurat hingga batas **`Number.MAX_SAFE_INTEGER`** ($2^{53} - 1$, yaitu `9007199254740991`).
+
+Angka bulat mana pun yang melampaui batas 16 digit tersebut akan otomatis dibulatkan ke angka genap terdekat—misalnya `9007199254740993` diam-diam berubah menjadi `9007199254740992` tanpa melempar _error_, sehingga memicu _bug_ fatal seperti mengedit atau menghapus data yang salah. Untuk mencegah hilangnya presisi lintas sistem, selalu serialisasikan ID berkapasitas besar (seperti _Snowflake ID_ atau _BIGINT_) menjadi **`string`** (`"id": "9007199254740993"`) pada respons JSON atau gunakan format UUID/ULID.
 
 ---
