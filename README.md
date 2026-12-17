@@ -44,6 +44,7 @@
 - [2026-12-14: Bagaimana JavaScript Closure Bisa Memicu Memory Leak Jika Tidak Hati-hati](#2026-12-14-bagaimana-javascript-closure-bisa-memicu-memory-leak-jika-tidak-hati-hati)
 - [2026-12-15: Mengapa Perubahan Record DNS Tidak Langsung Aktif dan Peran TTL](#2026-12-15-mengapa-perubahan-record-dns-tidak-langsung-aktif-dan-peran-ttl)
 - [2026-12-16: Mengapa ID Angka Raksasa di JSON Bisa Berubah Nilai di JavaScript (`MAX_SAFE_INTEGER`)](#2026-12-16-mengapa-id-angka-raksasa-di-json-bisa-berubah-nilai-di-javascript-max_safe_integer)
+- [2026-12-17: Perbedaan `stdout` dan `stderr` saat Mengarahkan Output di Terminal](#2026-12-17-perbedaan-stdout-dan-stderr-saat-mengarahkan-output-di-terminal)
 
 ---
 
@@ -346,5 +347,13 @@ Durasi penyimpanan _cache_ ini dikendalikan oleh nilai **_TTL (Time To Live)_** 
 Spesifikasi JSON tidak membatasi panjang digit tipe data angka, sehingga _backend_ (seperti PHP atau database `BIGINT` 64-bit) dapat dengan mudah mengirim ID seperti `9007199254740993` di dalam respons API. Namun, saat respons JSON tersebut diurai oleh _browser_ melalui `JSON.parse()`, JavaScript menyimpan seluruh angka ke dalam tipe `Number` standar IEEE 754 64-bit yang hanya akurat hingga batas **`Number.MAX_SAFE_INTEGER`** ($2^{53} - 1$, yaitu `9007199254740991`).
 
 Angka bulat mana pun yang melampaui batas 16 digit tersebut akan otomatis dibulatkan ke angka genap terdekat—misalnya `9007199254740993` diam-diam berubah menjadi `9007199254740992` tanpa melempar _error_, sehingga memicu _bug_ fatal seperti mengedit atau menghapus data yang salah. Untuk mencegah hilangnya presisi lintas sistem, selalu serialisasikan ID berkapasitas besar (seperti _Snowflake ID_ atau _BIGINT_) menjadi **`string`** (`"id": "9007199254740993"`) pada respons JSON atau gunakan format UUID/ULID.
+
+---
+
+### 2026-12-17: Perbedaan `stdout` dan `stderr` saat Mengarahkan Output di Terminal
+
+Di sistem operasi berbasis Unix/Linux (termasuk Git Bash), setiap program memiliki dua jalur keluaran teks yang terpisah secara bawaan: **`stdout` (_Standard Output_, _file descriptor_ `1`)** untuk hasil normal program, dan **`stderr` (_Standard Error_, _file descriptor_ `2`)** khusus untuk pesan kesalahan atau peringatan. Keduanya sama-sama tampil di layar terminal sehingga sering terlihat seolah satu aliran.
+
+Perbedaannya baru terasa saat menggunakan operator pengalihan (_redirection_) seperti `php script.php > log.txt`. Operator `>` hanya menangkap `stdout`, sehingga pesan _error_ tetap bocor ke layar dan tidak masuk ke dalam file `log.txt`. Untuk memisahkan catatan _error_ ke file tersendiri, gunakan `2> error.log`. Jika ingin menggabungkan keduanya ke dalam satu file _log_ yang sama, tambahkan `2>&1` di akhir perintah (`php script.php > log.txt 2>&1`)—yang memerintahkan shell agar mengalihkan jalur `2` (`stderr`) ke tujuan jalur `1` (`stdout`) yang sedang aktif.
 
 ---
