@@ -45,6 +45,7 @@
 - [2026-12-15: Mengapa Perubahan Record DNS Tidak Langsung Aktif dan Peran TTL](#2026-12-15-mengapa-perubahan-record-dns-tidak-langsung-aktif-dan-peran-ttl)
 - [2026-12-16: Mengapa ID Angka Raksasa di JSON Bisa Berubah Nilai di JavaScript (`MAX_SAFE_INTEGER`)](#2026-12-16-mengapa-id-angka-raksasa-di-json-bisa-berubah-nilai-di-javascript-max_safe_integer)
 - [2026-12-17: Perbedaan `stdout` dan `stderr` saat Mengarahkan Output di Terminal](#2026-12-17-perbedaan-stdout-dan-stderr-saat-mengarahkan-output-di-terminal)
+- [2026-12-18: Mengapa `box-sizing: border-box` Menjadi Standar Wajib di CSS Modern](#2026-12-18-mengapa-box-sizing-border-box-menjadi-standar-wajib-di-css-modern)
 
 ---
 
@@ -355,5 +356,13 @@ Angka bulat mana pun yang melampaui batas 16 digit tersebut akan otomatis dibula
 Di sistem operasi berbasis Unix/Linux (termasuk Git Bash), setiap program memiliki dua jalur keluaran teks yang terpisah secara bawaan: **`stdout` (_Standard Output_, _file descriptor_ `1`)** untuk hasil normal program, dan **`stderr` (_Standard Error_, _file descriptor_ `2`)** khusus untuk pesan kesalahan atau peringatan. Keduanya sama-sama tampil di layar terminal sehingga sering terlihat seolah satu aliran.
 
 Perbedaannya baru terasa saat menggunakan operator pengalihan (_redirection_) seperti `php script.php > log.txt`. Operator `>` hanya menangkap `stdout`, sehingga pesan _error_ tetap bocor ke layar dan tidak masuk ke dalam file `log.txt`. Untuk memisahkan catatan _error_ ke file tersendiri, gunakan `2> error.log`. Jika ingin menggabungkan keduanya ke dalam satu file _log_ yang sama, tambahkan `2>&1` di akhir perintah (`php script.php > log.txt 2>&1`)—yang memerintahkan shell agar mengalihkan jalur `2` (`stderr`) ke tujuan jalur `1` (`stdout`) yang sedang aktif.
+
+---
+
+### 2026-12-18: Mengapa `box-sizing: border-box` Menjadi Standar Wajib di CSS Modern
+
+Secara bawaan, _CSS Box Model_ menggunakan mode **`box-sizing: content-box`**. Dalam mode ini, jika sebuah kotak diberi aturan `width: 300px`, `padding: 20px`, dan `border: 5px`, ukuran akhir yang dirender _browser_ bukanlah `300px`, melainkan **`350px`** (`300 + 20×2 + 5×2`). Perhitungan tambahan inilah yang sering merusak tata letak _grid_ dan membuat elemen tiba-tiba turun ke baris baru atau memicu _horizontal scrollbar_.
+
+Dengan menerapkan **`box-sizing: border-box`** secara global (`*, *::before, *::after { box-sizing: border-box; }`), seluruh nilai _padding_ dan _border_ otomatis dihitung **di dalam** lebar dan tinggi yang ditetapkan. Kotak berukuran `300px` akan tetap tepat `300px` berapa pun tebal _border_ atau _padding_-nya—inilah alasan _framework_ seperti Bootstrap 5 dan Tailwind CSS langsung mengaktifkannya sejak baris pertama _stylesheet_ mereka.
 
 ---
