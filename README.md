@@ -46,6 +46,7 @@
 - [2026-12-16: Mengapa ID Angka Raksasa di JSON Bisa Berubah Nilai di JavaScript (`MAX_SAFE_INTEGER`)](#2026-12-16-mengapa-id-angka-raksasa-di-json-bisa-berubah-nilai-di-javascript-max_safe_integer)
 - [2026-12-17: Perbedaan `stdout` dan `stderr` saat Mengarahkan Output di Terminal](#2026-12-17-perbedaan-stdout-dan-stderr-saat-mengarahkan-output-di-terminal)
 - [2026-12-18: Mengapa `box-sizing: border-box` Menjadi Standar Wajib di CSS Modern](#2026-12-18-mengapa-box-sizing-border-box-menjadi-standar-wajib-di-css-modern)
+- [2026-12-19: Mengapa Operasi Multi-Tabel Wajib Dibungkus Database Transaction (ACID)](#2026-12-19-mengapa-operasi-multi-tabel-wajib-dibungkus-database-transaction-acid)
 
 ---
 
@@ -364,5 +365,13 @@ Perbedaannya baru terasa saat menggunakan operator pengalihan (_redirection_) se
 Secara bawaan, _CSS Box Model_ menggunakan mode **`box-sizing: content-box`**. Dalam mode ini, jika sebuah kotak diberi aturan `width: 300px`, `padding: 20px`, dan `border: 5px`, ukuran akhir yang dirender _browser_ bukanlah `300px`, melainkan **`350px`** (`300 + 20×2 + 5×2`). Perhitungan tambahan inilah yang sering merusak tata letak _grid_ dan membuat elemen tiba-tiba turun ke baris baru atau memicu _horizontal scrollbar_.
 
 Dengan menerapkan **`box-sizing: border-box`** secara global (`*, *::before, *::after { box-sizing: border-box; }`), seluruh nilai _padding_ dan _border_ otomatis dihitung **di dalam** lebar dan tinggi yang ditetapkan. Kotak berukuran `300px` akan tetap tepat `300px` berapa pun tebal _border_ atau _padding_-nya—inilah alasan _framework_ seperti Bootstrap 5 dan Tailwind CSS langsung mengaktifkannya sejak baris pertama _stylesheet_ mereka.
+
+---
+
+### 2026-12-19: Mengapa Operasi Multi-Tabel Wajib Dibungkus Database Transaction (ACID)
+
+Dalam aplikasi web, satu aksi pengguna sering kali melibatkan beberapa query perubahan sekaligus—misalnya saat mentransfer saldo (mengurangi saldo pengirim lalu menambah saldo penerima) atau membuat artikel beserta relasi _tag_-nya. Jika query pertama berhasil tetapi server mati atau query kedua gagal, _database_ akan berada dalam kondisi rusak (_inconsistent state_).
+
+Untuk mencegah hal ini, bungkus rangkaian query tersebut di dalam **_Database Transaction_** (`BEGIN` / `START TRANSACTION`, lalu akhiri dengan `COMMIT` jika semuanya sukses atau `ROLLBACK` jika ada yang gagal). Mekanisme ini menjamin prinsip **Atomicity** dalam standar **ACID** (_Atomicity, Consistency, Isolation, Durability_)—yaitu prinsip _"all-or-nothing"_, di mana seluruh perubahan dianggap satu kesatuan yang harus berhasil semuanya atau dibatalkan seluruhnya tanpa meninggalkan data setengah jadi. Di Laravel, hal ini dapat dilakukan dengan aman menggunakan `DB::transaction(function () { ... })`.
 
 ---
