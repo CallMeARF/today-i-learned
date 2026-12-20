@@ -47,6 +47,7 @@
 - [2026-12-17: Perbedaan `stdout` dan `stderr` saat Mengarahkan Output di Terminal](#2026-12-17-perbedaan-stdout-dan-stderr-saat-mengarahkan-output-di-terminal)
 - [2026-12-18: Mengapa `box-sizing: border-box` Menjadi Standar Wajib di CSS Modern](#2026-12-18-mengapa-box-sizing-border-box-menjadi-standar-wajib-di-css-modern)
 - [2026-12-19: Mengapa Operasi Multi-Tabel Wajib Dibungkus Database Transaction (ACID)](#2026-12-19-mengapa-operasi-multi-tabel-wajib-dibungkus-database-transaction-acid)
+- [2026-12-20: Mengapa Rate Limiting Penting dan Cara Kerja Kode Status HTTP `429`](#2026-12-20-mengapa-rate-limiting-penting-dan-cara-kerja-kode-status-http-429)
 
 ---
 
@@ -373,5 +374,13 @@ Dengan menerapkan **`box-sizing: border-box`** secara global (`*, *::before, *::
 Dalam aplikasi web, satu aksi pengguna sering kali melibatkan beberapa query perubahan sekaligus—misalnya saat mentransfer saldo (mengurangi saldo pengirim lalu menambah saldo penerima) atau membuat artikel beserta relasi _tag_-nya. Jika query pertama berhasil tetapi server mati atau query kedua gagal, _database_ akan berada dalam kondisi rusak (_inconsistent state_).
 
 Untuk mencegah hal ini, bungkus rangkaian query tersebut di dalam **_Database Transaction_** (`BEGIN` / `START TRANSACTION`, lalu akhiri dengan `COMMIT` jika semuanya sukses atau `ROLLBACK` jika ada yang gagal). Mekanisme ini menjamin prinsip **Atomicity** dalam standar **ACID** (_Atomicity, Consistency, Isolation, Durability_)—yaitu prinsip _"all-or-nothing"_, di mana seluruh perubahan dianggap satu kesatuan yang harus berhasil semuanya atau dibatalkan seluruhnya tanpa meninggalkan data setengah jadi. Di Laravel, hal ini dapat dilakukan dengan aman menggunakan `DB::transaction(function () { ... })`.
+
+---
+
+### 2026-12-20: Mengapa Rate Limiting Penting dan Cara Kerja Kode Status HTTP `429`
+
+Tanpa pembatasan jumlah permintaan, satu pengguna atau bot dapat membanjiri _endpoint_ sensitif—seperti halaman _login_, formulir komentar, atau API publik—dengan ribuan _request_ per detik. Kondisi ini bisa memicu serangan _brute-force_ kata sandi hingga melumpuhkan server akibat kehabisan CPU dan memori (_Denial of Service_).
+
+Untuk mencegahnya, terapkan **_Rate Limiting_** (misalnya maksimal 60 permintaan per menit per alamat IP atau token pengguna) menggunakan algoritma seperti _Token Bucket_ atau _Sliding Window_. Saat batas terlampaui, server menolak permintaan tambahan dengan kode status **`429 Too Many Requests`** dan menyertakan header **`Retry-After`** agar klien tahu berapa detik lagi permintaan boleh dicoba kembali.
 
 ---
