@@ -49,6 +49,7 @@
 - [2026-12-19: Mengapa Operasi Multi-Tabel Wajib Dibungkus Database Transaction (ACID)](#2026-12-19-mengapa-operasi-multi-tabel-wajib-dibungkus-database-transaction-acid)
 - [2026-12-20: Mengapa Rate Limiting Penting dan Cara Kerja Kode Status HTTP `429`](#2026-12-20-mengapa-rate-limiting-penting-dan-cara-kerja-kode-status-http-429)
 - [2026-12-21: Menyelamatkan Perubahan Belum Selesai dengan `git stash` Tanpa Mengotori Riwayat Commit](#2026-12-21-menyelamatkan-perubahan-belum-selesai-dengan-git-stash-tanpa-mengotori-riwayat-commit)
+- [2026-12-22: Perbedaan `localStorage` dan `sessionStorage` serta Batasannya](#2026-12-22-perbedaan-localstorage-dan-sessionstorage-serta-batasannya)
 
 ---
 
@@ -391,5 +392,16 @@ Untuk mencegahnya, terapkan **_Rate Limiting_** (misalnya maksimal 60 permintaan
 Saat sedang mengerjakan fitur baru lalu tiba-tiba harus berpindah _branch_ untuk memperbaiki _bug_ mendesak (_hotfix_), melakukan `git commit -m "wip"` sering kali mengotori riwayat proyek. Sebagai gantinya, gunakan **`git stash`** untuk menyimpan seluruh perubahan lokal sementara ke dalam tumpukan (_stack_) khusus dan mengembalikan _working directory_ ke kondisi bersih.
 
 Secara bawaan, `git stash` hanya menyimpan file yang sudah dilacak (_tracked_). Tambahkan opsi **`-u`** (`git stash push -u -m "fitur komentar"`) agar file baru yang belum di-_stage_ (_untracked_) ikut diamankan beserta pesan penanda. Setelah tugas darurat selesai dan Anda kembali ke _branch_ awal, gunakan **`git stash pop`** untuk mengembalikan perubahan sekaligus menghapusnya dari tumpukan, atau **`git stash apply`** jika ingin menyimpannya tetap berada di dalam daftar _stash_.
+
+---
+
+### 2026-12-22: Perbedaan `localStorage` dan `sessionStorage` serta Batasannya
+
+_Web Storage API_ memungkinkan aplikasi web menyimpan pasangan _key-value_ berbentuk teks langsung di _browser_ tanpa ikut dikirim ke server pada setiap _request_ HTTP seperti halnya _cookie_. Keduanya memiliki kapasitas penyimpanan sekitar 5 MB per _origin_, tetapi masa hidupnya berbeda:
+
+- **`localStorage`**: Data **bertahan secara permanen** meskipun tab atau _browser_ ditutup dan dibuka kembali, hingga dihapus secara manual oleh pengguna atau lewat kode (`localStorage.clear()`). Cocok untuk menyimpan preferensi tampilan seperti tema _dark mode_ atau filter terakhir.
+- **`sessionStorage`**: Data hanya hidup **selama tab browser tersebut terbuka**. Jika tab ditutup atau pengguna membuka halaman yang sama di tab baru, penyimpanan dimulai dari kosong kembali (meskipun data tetap bertahan saat halaman di-_refresh_). Cocok untuk menyimpan draf sementara _form_ multi-langkah.
+
+Karena keduanya dapat diakses bebas oleh kode JavaScript di halaman yang sama, **jangan pernah menyimpan token autentikasi sensitif** di _Web Storage_ karena rentan dicuri lewat serangan _Cross-Site Scripting_ (XSS).
 
 ---
