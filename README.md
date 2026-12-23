@@ -50,6 +50,7 @@
 - [2026-12-20: Mengapa Rate Limiting Penting dan Cara Kerja Kode Status HTTP `429`](#2026-12-20-mengapa-rate-limiting-penting-dan-cara-kerja-kode-status-http-429)
 - [2026-12-21: Menyelamatkan Perubahan Belum Selesai dengan `git stash` Tanpa Mengotori Riwayat Commit](#2026-12-21-menyelamatkan-perubahan-belum-selesai-dengan-git-stash-tanpa-mengotori-riwayat-commit)
 - [2026-12-22: Perbedaan `localStorage` dan `sessionStorage` serta Batasannya](#2026-12-22-perbedaan-localstorage-dan-sessionstorage-serta-batasannya)
+- [2026-12-23: Mengapa Pola Post-Redirect-Get (PRG) Mencegah Duplikasi Data Form Saat Refresh](#2026-12-23-mengapa-pola-post-redirect-get-prg-mencegah-duplikasi-data-form-saat-refresh)
 
 ---
 
@@ -403,5 +404,13 @@ _Web Storage API_ memungkinkan aplikasi web menyimpan pasangan _key-value_ berbe
 - **`sessionStorage`**: Data hanya hidup **selama tab browser tersebut terbuka**. Jika tab ditutup atau pengguna membuka halaman yang sama di tab baru, penyimpanan dimulai dari kosong kembali (meskipun data tetap bertahan saat halaman di-_refresh_). Cocok untuk menyimpan draf sementara _form_ multi-langkah.
 
 Karena keduanya dapat diakses bebas oleh kode JavaScript di halaman yang sama, **jangan pernah menyimpan token autentikasi sensitif** di _Web Storage_ karena rentan dicuri lewat serangan _Cross-Site Scripting_ (XSS).
+
+---
+
+### 2026-12-23: Mengapa Pola Post-Redirect-Get (PRG) Mencegah Duplikasi Data Form Saat Refresh
+
+Ketika pengguna mengirim formulir melalui metode `POST` dan server langsung merender halaman HTML sebagai balasan (`200 OK`), _browser_ tetap mengingat bahwa permintaan terakhir adalah `POST`. Jika pengguna menekan tombol _refresh_ (`F5`), _browser_ akan memunculkan peringatan _"Confirm Form Resubmission"_ dan berisiko mengirim ulang data yang sama hingga tercipta duplikat transaksi atau komentar.
+
+Solusi standarnya adalah menerapkan pola arsitektur **_Post-Redirect-Get_ (PRG)**: setelah server selesai memproses data `POST` dan menyimpannya ke _database_, jangan langsung mengembalikan tampilan HTML. Alih-alih, balas dengan kode pengalihan **`302 Found`** atau **`303 See Other`** menuju halaman tujuan (misalnya menggunakan `return redirect()->route(...)->with('success', 'Data tersimpan');` di Laravel). _Browser_ pun otomatis melakukan permintaan `GET` baru sehingga tombol _refresh_ menjadi sepenuhnya aman.
 
 ---
