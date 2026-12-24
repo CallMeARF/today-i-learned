@@ -51,6 +51,7 @@
 - [2026-12-21: Menyelamatkan Perubahan Belum Selesai dengan `git stash` Tanpa Mengotori Riwayat Commit](#2026-12-21-menyelamatkan-perubahan-belum-selesai-dengan-git-stash-tanpa-mengotori-riwayat-commit)
 - [2026-12-22: Perbedaan `localStorage` dan `sessionStorage` serta Batasannya](#2026-12-22-perbedaan-localstorage-dan-sessionstorage-serta-batasannya)
 - [2026-12-23: Mengapa Pola Post-Redirect-Get (PRG) Mencegah Duplikasi Data Form Saat Refresh](#2026-12-23-mengapa-pola-post-redirect-get-prg-mencegah-duplikasi-data-form-saat-refresh)
+- [2026-12-24: Perbedaan `COUNT(*)` dan `COUNT(kolom)` Saat Ada Nilai `NULL` di SQL](#2026-12-24-perbedaan-count-dan-countkolom-saat-ada-nilai-null-di-sql)
 
 ---
 
@@ -412,5 +413,16 @@ Karena keduanya dapat diakses bebas oleh kode JavaScript di halaman yang sama, *
 Ketika pengguna mengirim formulir melalui metode `POST` dan server langsung merender halaman HTML sebagai balasan (`200 OK`), _browser_ tetap mengingat bahwa permintaan terakhir adalah `POST`. Jika pengguna menekan tombol _refresh_ (`F5`), _browser_ akan memunculkan peringatan _"Confirm Form Resubmission"_ dan berisiko mengirim ulang data yang sama hingga tercipta duplikat transaksi atau komentar.
 
 Solusi standarnya adalah menerapkan pola arsitektur **_Post-Redirect-Get_ (PRG)**: setelah server selesai memproses data `POST` dan menyimpannya ke _database_, jangan langsung mengembalikan tampilan HTML. Alih-alih, balas dengan kode pengalihan **`302 Found`** atau **`303 See Other`** menuju halaman tujuan (misalnya menggunakan `return redirect()->route(...)->with('success', 'Data tersimpan');` di Laravel). _Browser_ pun otomatis melakukan permintaan `GET` baru sehingga tombol _refresh_ menjadi sepenuhnya aman.
+
+---
+
+### 2026-12-24: Perbedaan `COUNT(*)` dan `COUNT(kolom)` Saat Ada Nilai `NULL` di SQL
+
+Banyak developer mengira `COUNT(*)` dan `COUNT(nama_kolom)` selalu menghasilkan angka yang sama, atau menganggap `COUNT(*)` lebih lambat karena mengambil seluruh kolom. Faktanya, keduanya memiliki perilaku yang berbeda terhadap nilai **`NULL`**:
+
+- **`COUNT(*)`**: Menghitung **seluruh baris** dalam tabel hasil kueri, termasuk baris yang seluruh kolomnya bernilai `NULL`. Database modern juga sudah mengoptimalkannya sehingga tidak benar-benar membaca isi semua kolom.
+- **`COUNT(nama_kolom)`**: Hanya menghitung baris di mana kolom tersebut **tidak bernilai `NULL`**.
+
+Jika tabel `users` memiliki 100 baris namun 20 pengguna belum mengisi kolom `phone`, maka `COUNT(*)` mengembalikan `100`, sedangkan `COUNT(phone)` hanya mengembalikan `80`. Gunakan `COUNT(*)` saat ingin mengetahui total baris data, dan `COUNT(kolom)` hanya ketika Anda memang sengaja ingin mengecualikan data kosong (`NULL`).
 
 ---
