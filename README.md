@@ -52,6 +52,7 @@
 - [2026-12-22: Perbedaan `localStorage` dan `sessionStorage` serta Batasannya](#2026-12-22-perbedaan-localstorage-dan-sessionstorage-serta-batasannya)
 - [2026-12-23: Mengapa Pola Post-Redirect-Get (PRG) Mencegah Duplikasi Data Form Saat Refresh](#2026-12-23-mengapa-pola-post-redirect-get-prg-mencegah-duplikasi-data-form-saat-refresh)
 - [2026-12-24: Perbedaan `COUNT(*)` dan `COUNT(kolom)` Saat Ada Nilai `NULL` di SQL](#2026-12-24-perbedaan-count-dan-countkolom-saat-ada-nilai-null-di-sql)
+- [2026-12-25: Perbedaan `display: none`, `visibility: hidden`, dan `opacity: 0` di CSS](#2026-12-25-perbedaan-display-none-visibility-hidden-dan-opacity-0-di-css)
 
 ---
 
@@ -424,5 +425,15 @@ Banyak developer mengira `COUNT(*)` dan `COUNT(nama_kolom)` selalu menghasilkan 
 - **`COUNT(nama_kolom)`**: Hanya menghitung baris di mana kolom tersebut **tidak bernilai `NULL`**.
 
 Jika tabel `users` memiliki 100 baris namun 20 pengguna belum mengisi kolom `phone`, maka `COUNT(*)` mengembalikan `100`, sedangkan `COUNT(phone)` hanya mengembalikan `80`. Gunakan `COUNT(*)` saat ingin mengetahui total baris data, dan `COUNT(kolom)` hanya ketika Anda memang sengaja ingin mengecualikan data kosong (`NULL`).
+
+---
+
+### 2026-12-25: Perbedaan `display: none`, `visibility: hidden`, dan `opacity: 0` di CSS
+
+Meski ketiganya membuat elemen tidak terlihat di layar, cara _browser_ memperlakukan tata letak (_layout_), interaksi, dan _screen reader_ sangat berbeda:
+
+- **`display: none`**: Elemen dihapus sepenuhnya dari alur dokumen (_document flow_) sehingga **tidak memakan ruang** dan memicu _reflow_. Elemen juga tidak bisa diklik, tidak dapat dianimasikan dengan `transition`, dan disembunyikan dari _screen reader_.
+- **`visibility: hidden`**: Elemen menjadi tidak terlihat, tetapi **ruang kosongnya tetap dipertahankan** di tata letak. Elemen tidak merespons klik (`pointer-events` nonaktif), namun anak elemennya tetap bisa ditampilkan kembali dengan `visibility: visible`.
+- **`opacity: 0`**: Elemen hanya dibuat transparan penuh. Ruang **tetap ada**, elemen **masih bisa diklik**, tetap terbaca _screen reader_, dan sangat mulus untuk animasi `transition`.
 
 ---
