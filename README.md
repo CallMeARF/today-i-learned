@@ -53,6 +53,7 @@
 - [2026-12-23: Mengapa Pola Post-Redirect-Get (PRG) Mencegah Duplikasi Data Form Saat Refresh](#2026-12-23-mengapa-pola-post-redirect-get-prg-mencegah-duplikasi-data-form-saat-refresh)
 - [2026-12-24: Perbedaan `COUNT(*)` dan `COUNT(kolom)` Saat Ada Nilai `NULL` di SQL](#2026-12-24-perbedaan-count-dan-countkolom-saat-ada-nilai-null-di-sql)
 - [2026-12-25: Perbedaan `display: none`, `visibility: hidden`, dan `opacity: 0` di CSS](#2026-12-25-perbedaan-display-none-visibility-hidden-dan-opacity-0-di-css)
+- [2026-12-26: Perbedaan `event.preventDefault()` dan `event.stopPropagation()` di JavaScript](#2026-12-26-perbedaan-eventpreventdefault-dan-eventstoppropagation-di-javascript)
 
 ---
 
@@ -435,5 +436,14 @@ Meski ketiganya membuat elemen tidak terlihat di layar, cara _browser_ memperlak
 - **`display: none`**: Elemen dihapus sepenuhnya dari alur dokumen (_document flow_) sehingga **tidak memakan ruang** dan memicu _reflow_. Elemen juga tidak bisa diklik, tidak dapat dianimasikan dengan `transition`, dan disembunyikan dari _screen reader_.
 - **`visibility: hidden`**: Elemen menjadi tidak terlihat, tetapi **ruang kosongnya tetap dipertahankan** di tata letak. Elemen tidak merespons klik (`pointer-events` nonaktif), namun anak elemennya tetap bisa ditampilkan kembali dengan `visibility: visible`.
 - **`opacity: 0`**: Elemen hanya dibuat transparan penuh. Ruang **tetap ada**, elemen **masih bisa diklik**, tetap terbaca _screen reader_, dan sangat mulus untuk animasi `transition`.
+
+---
+
+### 2026-12-26: Perbedaan `event.preventDefault()` dan `event.stopPropagation()` di JavaScript
+
+Saat menangani _event_ di DOM, banyak developer menganggap kedua metode ini memiliki fungsi serupa. Faktanya, keduanya mengendalikan dua mekanisme yang sepenuhnya berbeda:
+
+- **`event.preventDefault()`**: Menghentikan **perilaku bawaan (_default action_)** dari elemen HTML. Contohnya, mencegah `<a href="...">` berpindah halaman, atau mencegah `<form>` melakukan _reload_ saat tombol _submit_ ditekan agar dapat diproses lewat AJAX. Metode ini **tidak menghentikan** perambatan _event_ ke elemen induk.
+- **`event.stopPropagation()`**: Menghentikan **perambatan _event_ (_event bubbling_)** naik ke elemen induknya. Contohnya, saat tombol "Hapus" berada di dalam kartu artikel yang juga memiliki _click listener_ untuk membuka halaman detail—memanggil `stopPropagation()` mencegah kartu ikut terbuka ketika tombol hapus diklik, tanpa membatalkan aksi bawaan elemen tersebut.
 
 ---
