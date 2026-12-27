@@ -54,6 +54,7 @@
 - [2026-12-24: Perbedaan `COUNT(*)` dan `COUNT(kolom)` Saat Ada Nilai `NULL` di SQL](#2026-12-24-perbedaan-count-dan-countkolom-saat-ada-nilai-null-di-sql)
 - [2026-12-25: Perbedaan `display: none`, `visibility: hidden`, dan `opacity: 0` di CSS](#2026-12-25-perbedaan-display-none-visibility-hidden-dan-opacity-0-di-css)
 - [2026-12-26: Perbedaan `event.preventDefault()` dan `event.stopPropagation()` di JavaScript](#2026-12-26-perbedaan-eventpreventdefault-dan-eventstoppropagation-di-javascript)
+- [2026-12-27: Perbedaan Metode HTTP `PUT` dan `PATCH` untuk Memperbarui Data](#2026-12-27-perbedaan-metode-http-put-dan-patch-untuk-memperbarui-data)
 
 ---
 
@@ -445,5 +446,16 @@ Saat menangani _event_ di DOM, banyak developer menganggap kedua metode ini memi
 
 - **`event.preventDefault()`**: Menghentikan **perilaku bawaan (_default action_)** dari elemen HTML. Contohnya, mencegah `<a href="...">` berpindah halaman, atau mencegah `<form>` melakukan _reload_ saat tombol _submit_ ditekan agar dapat diproses lewat AJAX. Metode ini **tidak menghentikan** perambatan _event_ ke elemen induk.
 - **`event.stopPropagation()`**: Menghentikan **perambatan _event_ (_event bubbling_)** naik ke elemen induknya. Contohnya, saat tombol "Hapus" berada di dalam kartu artikel yang juga memiliki _click listener_ untuk membuka halaman detail—memanggil `stopPropagation()` mencegah kartu ikut terbuka ketika tombol hapus diklik, tanpa membatalkan aksi bawaan elemen tersebut.
+
+---
+
+### 2026-12-27: Perbedaan Metode HTTP `PUT` dan `PATCH` untuk Memperbarui Data
+
+Baik `PUT` maupun `PATCH` digunakan untuk memperbarui sumber daya (_resource_) di REST API, tetapi keduanya memiliki kontrak pengiriman data yang berbeda:
+
+- **`PUT` (Penggantian Penuh)**: Klien wajib mengirim **seluruh representasi objek** untuk mengganti data lama secara utuh. Jika objek `user` memiliki kolom `name`, `email`, dan `bio`, lalu klien hanya mengirim `{ "name": "Budi" }`, maka secara spesifikasi nilai `email` dan `bio` akan ditimpa menjadi kosong (`null`).
+- **`PATCH` (Pembaruan Parsial)**: Klien cukup mengirim **atribut yang ingin diubah saja**, misalnya `{ "name": "Budi" }`, sementara kolom lainnya tetap dipertahankan seperti semula di _database_.
+
+Gunakan `PUT` ketika Anda ingin memastikan seluruh dokumen terganti secara konsisten (dan selalu bersifat _idempotent_), sedangkan gunakan `PATCH` untuk menghemat ukuran _payload_ pada pembaruan sebagian kolom.
 
 ---
