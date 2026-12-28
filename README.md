@@ -55,6 +55,7 @@
 - [2026-12-25: Perbedaan `display: none`, `visibility: hidden`, dan `opacity: 0` di CSS](#2026-12-25-perbedaan-display-none-visibility-hidden-dan-opacity-0-di-css)
 - [2026-12-26: Perbedaan `event.preventDefault()` dan `event.stopPropagation()` di JavaScript](#2026-12-26-perbedaan-eventpreventdefault-dan-eventstoppropagation-di-javascript)
 - [2026-12-27: Perbedaan Metode HTTP `PUT` dan `PATCH` untuk Memperbarui Data](#2026-12-27-perbedaan-metode-http-put-dan-patch-untuk-memperbarui-data)
+- [2026-12-28: Mengambil Satu Commit Spesifik dari Branch Lain dengan `git cherry-pick`](#2026-12-28-mengambil-satu-commit-spesifik-dari-branch-lain-dengan-git-cherry-pick)
 
 ---
 
@@ -457,5 +458,13 @@ Baik `PUT` maupun `PATCH` digunakan untuk memperbarui sumber daya (_resource_) d
 - **`PATCH` (Pembaruan Parsial)**: Klien cukup mengirim **atribut yang ingin diubah saja**, misalnya `{ "name": "Budi" }`, sementara kolom lainnya tetap dipertahankan seperti semula di _database_.
 
 Gunakan `PUT` ketika Anda ingin memastikan seluruh dokumen terganti secara konsisten (dan selalu bersifat _idempotent_), sedangkan gunakan `PATCH` untuk menghemat ukuran _payload_ pada pembaruan sebagian kolom.
+
+---
+
+### 2026-12-28: Mengambil Satu Commit Spesifik dari Branch Lain dengan `git cherry-pick`
+
+Ketika Anda hanya membutuhkan satu _commit_ perbaikan _bug_ (_hotfix_) dari _branch_ fitur yang belum selesai, melakukan `git merge` bukanlah pilihan tepat karena akan ikut menarik seluruh kode yang belum siap rilis. Sebagai gantinya, gunakan perintah **`git cherry-pick <commit-hash>`** untuk menyalin perubahan dari _commit_ spesifik tersebut dan menerapkannya ke _branch_ yang sedang aktif.
+
+Perintah ini akan membuat **salinan _commit_ baru** dengan _hash_ yang berbeda tetapi isi perubahan dan pesan yang sama. Jika ingin meninjau atau menggabungkan perubahan tersebut terlebih dahulu tanpa langsung membuat _commit_ otomatis, tambahkan opsi **`--no-commit`** (`git cherry-pick -n <commit-hash>`). Hindari menggunakannya secara berlebihan untuk menggabungkan banyak _commit_ berurutan agar tidak memicu duplikasi riwayat saat kedua _branch_ di-_merge_ di kemudian hari.
 
 ---
