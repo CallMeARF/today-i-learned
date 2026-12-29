@@ -56,6 +56,7 @@
 - [2026-12-26: Perbedaan `event.preventDefault()` dan `event.stopPropagation()` di JavaScript](#2026-12-26-perbedaan-eventpreventdefault-dan-eventstoppropagation-di-javascript)
 - [2026-12-27: Perbedaan Metode HTTP `PUT` dan `PATCH` untuk Memperbarui Data](#2026-12-27-perbedaan-metode-http-put-dan-patch-untuk-memperbarui-data)
 - [2026-12-28: Mengambil Satu Commit Spesifik dari Branch Lain dengan `git cherry-pick`](#2026-12-28-mengambil-satu-commit-spesifik-dari-branch-lain-dengan-git-cherry-pick)
+- [2026-12-29: Perbedaan `UNION` dan `UNION ALL` dalam Menggabungkan Hasil Query SQL](#2026-12-29-perbedaan-union-dan-union-all-dalam-menggabungkan-hasil-query-sql)
 
 ---
 
@@ -466,5 +467,16 @@ Gunakan `PUT` ketika Anda ingin memastikan seluruh dokumen terganti secara konsi
 Ketika Anda hanya membutuhkan satu _commit_ perbaikan _bug_ (_hotfix_) dari _branch_ fitur yang belum selesai, melakukan `git merge` bukanlah pilihan tepat karena akan ikut menarik seluruh kode yang belum siap rilis. Sebagai gantinya, gunakan perintah **`git cherry-pick <commit-hash>`** untuk menyalin perubahan dari _commit_ spesifik tersebut dan menerapkannya ke _branch_ yang sedang aktif.
 
 Perintah ini akan membuat **salinan _commit_ baru** dengan _hash_ yang berbeda tetapi isi perubahan dan pesan yang sama. Jika ingin meninjau atau menggabungkan perubahan tersebut terlebih dahulu tanpa langsung membuat _commit_ otomatis, tambahkan opsi **`--no-commit`** (`git cherry-pick -n <commit-hash>`). Hindari menggunakannya secara berlebihan untuk menggabungkan banyak _commit_ berurutan agar tidak memicu duplikasi riwayat saat kedua _branch_ di-_merge_ di kemudian hari.
+
+---
+
+### 2026-12-29: Perbedaan `UNION` dan `UNION ALL` dalam Menggabungkan Hasil Query SQL
+
+Saat menggabungkan hasil dari dua atau lebih pernyataan `SELECT` dengan jumlah serta tipe kolom yang sama, developer memiliki dua pilihan operator:
+
+- **`UNION`**: Menggabungkan seluruh baris sekaligus **menghapus data duplikat** secara otomatis. Untuk melakukannya, mesin _database_ harus mengurutkan (_sort_) atau melakukan _hashing_ terhadap seluruh kumpulan data gabungan di memori—operasi yang memakan waktu dan CPU tinggi pada tabel besar.
+- **`UNION ALL`**: Menggabungkan seluruh baris apa adanya **tanpa memeriksa maupun menghapus duplikat**. Karena melewati tahap deduplikasi, eksekusinya jauh lebih cepat dan hemat memori.
+
+Apabila kedua kueri secara logis memang tidak mungkin menghasilkan baris yang sama (atau duplikat justru perlu dipertahankan untuk laporan log), selalu utamakan **`UNION ALL`** demi performa yang optimal.
 
 ---
