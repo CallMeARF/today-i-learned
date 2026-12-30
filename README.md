@@ -57,6 +57,7 @@
 - [2026-12-27: Perbedaan Metode HTTP `PUT` dan `PATCH` untuk Memperbarui Data](#2026-12-27-perbedaan-metode-http-put-dan-patch-untuk-memperbarui-data)
 - [2026-12-28: Mengambil Satu Commit Spesifik dari Branch Lain dengan `git cherry-pick`](#2026-12-28-mengambil-satu-commit-spesifik-dari-branch-lain-dengan-git-cherry-pick)
 - [2026-12-29: Perbedaan `UNION` dan `UNION ALL` dalam Menggabungkan Hasil Query SQL](#2026-12-29-perbedaan-union-dan-union-all-dalam-menggabungkan-hasil-query-sql)
+- [2026-12-30: Perbedaan Operator `??` (Nullish Coalescing) dan `||` (Logical OR) di JavaScript](#2026-12-30-perbedaan-operator--nullish-coalescing-dan--logical-or-di-javascript)
 
 ---
 
@@ -478,5 +479,13 @@ Saat menggabungkan hasil dari dua atau lebih pernyataan `SELECT` dengan jumlah s
 - **`UNION ALL`**: Menggabungkan seluruh baris apa adanya **tanpa memeriksa maupun menghapus duplikat**. Karena melewati tahap deduplikasi, eksekusinya jauh lebih cepat dan hemat memori.
 
 Apabila kedua kueri secara logis memang tidak mungkin menghasilkan baris yang sama (atau duplikat justru perlu dipertahankan untuk laporan log), selalu utamakan **`UNION ALL`** demi performa yang optimal.
+
+---
+
+### 2026-12-30: Perbedaan Operator `??` (Nullish Coalescing) dan `||` (Logical OR) di JavaScript
+
+Sebelumnya, developer sering menggunakan operator **`||` (Logical OR)** untuk memberi nilai _default_—misalnya `const count = data.count || 10;`. Jebakannya, `||` memicu nilai cadangan untuk **semua nilai _falsy_**, termasuk angka `0`, string kosong `""`, dan `false`. Jadi, jika `data.count` bernilai `0` (angka yang sah), variabel `count` justru keliru berubah menjadi `10`.
+
+Operator modern **`??` (_Nullish Coalescing_)** menyelesaikan masalah ini dengan hanya mengembalikan nilai di sebelah kanan apabila sisi kirinya benar-benar **`null`** atau **`undefined`**. Dengan `const count = data.count ?? 10;`, nilai `0`, `""`, maupun `false` tetap dipertahankan apa adanya. Operator ini sangat ideal saat dipasangkan dengan _Optional Chaining_ (`user?.profile?.bio ?? "Belum ada bio"`) untuk mencegah _error_ `Cannot read properties of undefined`.
 
 ---
