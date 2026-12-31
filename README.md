@@ -58,6 +58,7 @@
 - [2026-12-28: Mengambil Satu Commit Spesifik dari Branch Lain dengan `git cherry-pick`](#2026-12-28-mengambil-satu-commit-spesifik-dari-branch-lain-dengan-git-cherry-pick)
 - [2026-12-29: Perbedaan `UNION` dan `UNION ALL` dalam Menggabungkan Hasil Query SQL](#2026-12-29-perbedaan-union-dan-union-all-dalam-menggabungkan-hasil-query-sql)
 - [2026-12-30: Perbedaan Operator `??` (Nullish Coalescing) dan `||` (Logical OR) di JavaScript](#2026-12-30-perbedaan-operator--nullish-coalescing-dan--logical-or-di-javascript)
+- [2026-12-31: Jebakan Format Tanggal `YYYY` vs `yyyy` yang Sering Memicu Bug di Akhir Tahun](#2026-12-31-jebakan-format-tanggal-yyyy-vs-yyyy-yang-sering-memicu-bug-di-akhir-tahun)
 
 ---
 
@@ -487,5 +488,16 @@ Apabila kedua kueri secara logis memang tidak mungkin menghasilkan baris yang sa
 Sebelumnya, developer sering menggunakan operator **`||` (Logical OR)** untuk memberi nilai _default_—misalnya `const count = data.count || 10;`. Jebakannya, `||` memicu nilai cadangan untuk **semua nilai _falsy_**, termasuk angka `0`, string kosong `""`, dan `false`. Jadi, jika `data.count` bernilai `0` (angka yang sah), variabel `count` justru keliru berubah menjadi `10`.
 
 Operator modern **`??` (_Nullish Coalescing_)** menyelesaikan masalah ini dengan hanya mengembalikan nilai di sebelah kanan apabila sisi kirinya benar-benar **`null`** atau **`undefined`**. Dengan `const count = data.count ?? 10;`, nilai `0`, `""`, maupun `false` tetap dipertahankan apa adanya. Operator ini sangat ideal saat dipasangkan dengan _Optional Chaining_ (`user?.profile?.bio ?? "Belum ada bio"`) untuk mencegah _error_ `Cannot read properties of undefined`.
+
+---
+
+### 2026-12-31: Jebakan Format Tanggal `YYYY` vs `yyyy` yang Sering Memicu Bug di Akhir Tahun
+
+Setiap penghujung Desember, banyak aplikasi tiba-tiba menampilkan tanggal yang melompat ke tahun depan (misalnya `31-12-2027` padahal masih `2026`). Bug klasik akhir tahun ini disebabkan oleh kesalahan membedakan format **`yyyy`** dan **`YYYY`** pada _library_ tanggal di berbagai bahasa pemrograman (seperti Java `DateTimeFormatter`, PHP `IntlDateFormatter`, hingga _library_ JS tertentu).
+
+- **`yyyy`** (huruf kecil) merepresentasikan **_calendar year_** standar sesuai penanggalan Masehi—tanggal 31 Desember 2026 akan tetap tertulis `2026`.
+- **`YYYY`** (huruf besar) merepresentasikan **_ISO week-based year_**, yaitu tahun milik minggu ISO tersebut. Apabila hari-hari terakhir bulan Desember sudah masuk ke minggu pertama (_Week 1_) tahun berikutnya (yang ditentukan oleh posisi hari Kamis), maka `YYYY` akan langsung mencetak angka tahun depan.
+
+Karena itu, selalu periksa dokumentasi _library_ tanggal yang digunakan dan pastikan memakai **`yyyy`** (atau `Y` di fungsi `date()` standar PHP, bukan `o`) untuk menampilkan tanggal kalender biasa.
 
 ---
