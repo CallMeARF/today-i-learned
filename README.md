@@ -60,6 +60,7 @@
 - [2026-12-30: Perbedaan Operator `??` (Nullish Coalescing) dan `||` (Logical OR) di JavaScript](#2026-12-30-perbedaan-operator--nullish-coalescing-dan--logical-or-di-javascript)
 - [2026-12-31: Jebakan Format Tanggal `YYYY` vs `yyyy` yang Sering Memicu Bug di Akhir Tahun](#2026-12-31-jebakan-format-tanggal-yyyy-vs-yyyy-yang-sering-memicu-bug-di-akhir-tahun)
 - [2027-01-01: Mencari Commit Penyebab Bug Secara Cepat dengan `git bisect`](#2027-01-01-mencari-commit-penyebab-bug-secara-cepat-dengan-git-bisect)
+- [2027-01-02: Mengapa Prepared Statements Kebal Terhadap SQL Injection](#2027-01-02-mengapa-prepared-statements-kebal-terhadap-sql-injection)
 
 ---
 
@@ -508,5 +509,18 @@ Karena itu, selalu periksa dokumentasi _library_ tanggal yang digunakan dan past
 Ketika sebuah fitur tiba-tiba rusak dan ada ratusan _commit_ di antara versi yang masih normal hingga versi sekarang, mengeceknya satu per satu jelas membuang waktu. Git menyediakan **`git bisect`**, yaitu alat pelacak yang menggunakan algoritma **_binary search_** untuk membelah riwayat _commit_ menjadi dua secara berulang hingga tepat menemukan _commit_ pertama yang memicu _bug_.
 
 Cukup jalankan `git bisect start`, tandai kondisi rusak saat ini dengan `git bisect bad`, lalu tandai satu _commit_ lama yang dipastikan masih aman dengan `git bisect good <hash>`. Git akan otomatis memindahkan Anda ke _commit_ tepat di tengah rentang tersebut; Anda cukup menguji aplikasinya lalu mengetik `git bisect good` atau `git bisect bad`. Dari 1.000 _commit_, `git bisect` hanya membutuhkan sekitar 10 langkah saja. Setelah selesai, kembalikan posisi _branch_ dengan `git bisect reset`.
+
+---
+
+### 2027-01-02: Mengapa Prepared Statements Kebal Terhadap SQL Injection
+
+Menyambung input pengguna langsung ke dalam string query (misalnya `"SELECT * FROM users WHERE email = '" . $email . "'"`) membuka celah **_SQL Injection_** karena mesin _database_ tidak bisa membedakan mana instruksi SQL asli dan mana data dari pengguna. Penyerang cukup memasukkan `' OR '1'='1` untuk memanipulasi logika query dan melewati proses _login_ atau mencuri seluruh isi tabel.
+
+**_Prepared Statements_** (_Parameterized Queries_) menutup celah ini di tingkat protokol _database_ dengan memisahkan **struktur query** dan **data parameter** ke dalam dua tahap pengiriman:
+
+1. **Prepare**: Aplikasi mengirim kerangka query dengan _placeholder_ (`SELECT * FROM users WHERE email = ?`). Database mengompilasi dan mengunci struktur logikanya terlebih dahulu.
+2. **Execute**: Nilai input pengguna dikirim secara terpisah hanya sebagai data murni.
+
+Karena struktur SQL sudah dikunci sebelum data tiba, karakter berbahaya seperti `'` atau `--` tidak akan pernah dieksekusi sebagai perintah SQL baru—itulah mengapa ORM modern seperti Eloquent di Laravel selalu memakainya secara otomatis di balik layar.
 
 ---
